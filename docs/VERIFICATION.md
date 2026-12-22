@@ -38,6 +38,7 @@
 
 ## 边界
 
+- Hotfix 10113：`tests/dex_verify_scan.py` 对 10112 的 dex 复现出 `dispatchCurrent` 的 v12–v15 越界（VerifyError 根因），对 10113 的 dex 校验通过；该检查已加入 `tools/build.sh`。
 - Hotfix 10112：已修正 `dispatchCurrent` 调用 `completeCurrent` 的 range 参数个数，并用 smali 重新汇编及反编译复核调用点。
 - 本轮未重新调用各供应商真实签到接口，避免给用户账号造成额外领取或消耗。
 - 真机启动、覆盖升级和旧备份导入仍需用户确认；浏览器/反编译结果不等同于所有厂商 WebView 的保证。

@@ -21,13 +21,15 @@ fi
 mkdir -p out
 python3 tests/static_checks.py
 smali a smali -o out/classes.dex
+# 指令级校验：寄存器越界会在真机类加载时 VerifyError 闪退，构建期必须拦住
+python3 tests/dex_verify_scan.py out/classes.dex
 aapt2 compile --dir res -o out/compiled-res.zip
 aapt2 link \
   -I "$ANDROID_JAR" \
   --manifest AndroidManifest.xml \
   --min-sdk-version 24 \
   --target-sdk-version 36 \
-  --version-code 10112 \
+  --version-code 10113 \
   --version-name "$VERSION" \
   -o out/resource-template.apk \
   out/compiled-res.zip

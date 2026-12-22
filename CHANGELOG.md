@@ -1,5 +1,10 @@
 # 更新记录
 
+## 0.1.10 hotfix2（versionCode 10113）
+
+- 修复 10112 在 `dispatchCurrent` 里 `range` 越界（声明 12 个寄存器却编码 v12–v15），类加载即 VerifyError、打开闪退的问题。
+- 新增 `tests/dex_verify_scan.py`：构建期逐方法校验寄存器下标与 range 宽度，同类问题以后直接构建失败。
+
 ## 0.1.10 hotfix（versionCode 10112）
 
 - 修复 `dispatchCurrent` 提前完成分支调用 `completeCurrent` 时 range 少一个寄存器参数，导致自动签到启动闪退的问题。

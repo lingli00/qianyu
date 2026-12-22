@@ -7478,15 +7478,20 @@
 
     if-eqz v1, :dispatch_claim
 
-    const-string v1, "already"
+    # 参数放进连续的 v0..v5 再 range 调用，避免 p 寄存器越界触发 VerifyError
+    move-object v0, p0
 
-    iget v2, p0, Lcom/codearts/xhx/MainActivity;->curBefore:I
+    move v1, p1
 
-    const/4 v3, -0x1
+    const-string v2, "already"
 
-    const-string v4, "\u4eca\u65e5\u5df2\u7b7e\u5230\uff0c\u65e0\u9700\u91cd\u590d\u9886\u53d6"
+    iget v3, p0, Lcom/codearts/xhx/MainActivity;->curBefore:I
 
-    invoke-direct/range {p0 .. p5}, Lcom/codearts/xhx/MainActivity;->completeCurrent(ILjava/lang/String;IILjava/lang/String;)V
+    const/4 v4, -0x1
+
+    const-string v5, "\u4eca\u65e5\u5df2\u7b7e\u5230\uff0c\u65e0\u9700\u91cd\u590d\u9886\u53d6"
+
+    invoke-direct/range {v0 .. v5}, Lcom/codearts/xhx/MainActivity;->completeCurrent(ILjava/lang/String;IILjava/lang/String;)V
 
     return-void
 
