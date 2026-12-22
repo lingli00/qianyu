@@ -1,6 +1,6 @@
 # 签屿
 
-签屿是一款本地多平台签到助手。当前版本 **1.1.10**，安装包名为 **com.qianyu.sign**。
+签屿是一款本地多平台签到助手。当前版本 **0.1.10**，安装包名为 **com.qianyu.sign**。
 
 ## 当前功能
 
@@ -18,7 +18,7 @@
 新包名意味着系统会把它安装为新应用，账号数据库不会自动复制。请先保留旧版：
 
 1. 在旧版「个人签到助手」中导出账号备份。
-2. 安装签屿 1.1.10；它可以与旧版共存。
+2. 安装签屿 0.1.10；它可以与旧版共存。
 3. 在签屿首页点「一键导入账号」，选择旧版 JSON。
 4. 核对账号、签到和统计后，再决定是否卸载旧版。
 
@@ -65,7 +65,7 @@ export QY_KEY_PASS='...'
 - `node --check assets/www/app.js`
 - `python3 tests/static_checks.py`
 - smali 可重新汇编，APK v2/v3 签名验证通过
-- `aapt2 dump badging` 显示 `com.qianyu.sign` / `1.1.10` / `10110`
+- `aapt2 dump badging` 显示 `com.qianyu.sign` / `0.1.10` / `10111`
 - 模块隐藏持久化、全部隐藏空态、恢复全部显示、新模块入口正常
 - 首页、统计、日志、账号详情和长账单无横向溢出或大片空白
 - 旧版备份可导入，废弃模块账号被跳过
@@ -74,6 +74,7 @@ export QY_KEY_PASS='...'
 
 ```bash
 NODE_PATH=/path/to/node_modules node tests/ui-smoke.mjs
+NODE_PATH=/path/to/node_modules node tests/ui-advanced.mjs
 ```
 
 供应商名称和图标归各自权利人所有。本项目仅用于管理用户自己的账号，不伪造签到成功或额度数据。

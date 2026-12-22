@@ -133,6 +133,7 @@
 .end field
 
 .field private final queue:Ljava/util/ArrayList;
+.field private runProvider:Ljava/lang/String;
     .annotation system Ldalvik/annotation/Signature;
         value = {
             "Ljava/util/ArrayList<",
@@ -6425,6 +6426,23 @@
     invoke-virtual {v10, v4, v12}, Lorg/json/JSONObject;->put(Ljava/lang/String;I)Lorg/json/JSONObject;
 
     .line 1074
+    move-object/from16 v4, v28
+
+    array-length v4, v4
+
+    const/4 v12, 0x6
+
+    if-ge v4, v12, :no_history_key
+
+    const/4 v12, 0x5
+
+    aget-object v4, v28, v12
+
+    const-string v12, "key"
+
+    invoke-virtual {v10, v12, v4}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
+
+    :no_history_key
     invoke-virtual {v3, v10}, Lorg/json/JSONArray;->put(Ljava/lang/Object;)Lorg/json/JSONArray;
 
     .line 1075
@@ -6979,11 +6997,11 @@
 
     move-result-object v5
 
-    invoke-static {v4}, Ljava/lang/System;->identityHashCode(Ljava/lang/Object;)I
+    const/4 v6, 0x1
 
-    move-result v6
+    aget-object v6, v4, v6
 
-    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object v5
 
@@ -7388,7 +7406,7 @@
 .end method
 
 .method private dispatchCurrent(I)V
-    .registers 4
+    .registers 8
 
     .line 3361
     invoke-direct {p0, p1}, Lcom/codearts/xhx/MainActivity;->validRun(I)Z
@@ -7411,6 +7429,68 @@
 
     check-cast v0, [Ljava/lang/String;
 
+    # 执行前最后检查：其他入口/探活已完成时，不再发领取请求。
+    invoke-direct {p0, v0}, Lcom/codearts/xhx/MainActivity;->keyOf([Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
+
+    move-result-object v2
+
+    new-instance v3, Ljava/lang/StringBuilder;
+
+    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v4, "done_"
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->today()Ljava/lang/String;
+
+    move-result-object v4
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    const-string v4, "_"
+
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v3
+
+    invoke-virtual {v3, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v1
+
+    const/4 v3, 0x0
+
+    invoke-interface {v2, v1, v3}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+
+    move-result v1
+
+    if-eqz v1, :dispatch_claim
+
+    const-string v1, "already"
+
+    iget v2, p0, Lcom/codearts/xhx/MainActivity;->curBefore:I
+
+    const/4 v3, -0x1
+
+    const-string v4, "\u4eca\u65e5\u5df2\u7b7e\u5230\uff0c\u65e0\u9700\u91cd\u590d\u9886\u53d6"
+
+    invoke-direct/range {p0 .. p4}, Lcom/codearts/xhx/MainActivity;->completeCurrent(ILjava/lang/String;IILjava/lang/String;)V
+
+    return-void
+
+    :dispatch_claim
     new-instance v1, Lcom/codearts/xhx/MainActivity$50;
 
     invoke-direct {v1, p0}, Lcom/codearts/xhx/MainActivity$50;-><init>(Lcom/codearts/xhx/MainActivity;)V
@@ -13303,7 +13383,7 @@
 
     move-result p2
 
-    if-nez p2, :cond_8d
+    if-eqz p2, :cond_89
 
     const/16 p2, 0xc8
 
@@ -18651,6 +18731,63 @@
 
     invoke-interface {v3}, Landroid/content/SharedPreferences$Editor;->apply()V
 
+    const-string v3, "claimed"
+
+    invoke-virtual {v3, v12}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v3
+
+    if-eqz v3, :xhx_claimed_done
+
+    invoke-direct {v1}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
+
+    move-result-object v3
+
+    invoke-interface {v3}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v3
+
+    new-instance v4, Ljava/lang/StringBuilder;
+
+    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v5, "done_"
+
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    invoke-direct {v1}, Lcom/codearts/xhx/MainActivity;->today()Ljava/lang/String;
+
+    move-result-object v5
+
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    const-string v5, "_"
+
+    invoke-virtual {v4, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v4
+
+    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    const/4 v4, 0x1
+
+    invoke-interface {v3, v0, v4}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
+
+    :xhx_claimed_done
     .line 3209
     if-ltz v2, :cond_faa
 
@@ -20485,7 +20622,111 @@
 .end method
 
 .method private record(Ljava/lang/String;II)V
-    .registers 8
+    .registers 12
+
+    # 同一账号同一天：成功后不再写第二条，也不重复累计 earned；同状态只保留一次。
+    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->today()Ljava/lang/String;
+
+    move-result-object v0
+
+    iget-object v1, p0, Lcom/codearts/xhx/MainActivity;->curName:Ljava/lang/String;
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    const-string v0, "|"
+
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v1
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
+
+    move-result-object v1
+
+    const-string v2, "hist"
+
+    const-string v3, ""
+
+    invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    const-string v3, "success|"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v2
+
+    invoke-virtual {v1, v2}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v2
+
+    if-eqz v2, :check_same_status
+
+    return-void
+
+    :check_same_status
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    const-string v2, "|"
+
+    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v0
+
+    if-eqz v0, :record_allowed
+
+    return-void
+
+    :record_allowed
 
     .line 3788
     new-instance v0, Ljava/lang/StringBuilder;
@@ -20533,6 +20774,30 @@
     move-result-object p1
 
     invoke-virtual {p1, p3}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object p1
+
+    const-string v1, "|"
+
+    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object p1
+
+    iget-object v1, p0, Lcom/codearts/xhx/MainActivity;->queue:Ljava/util/ArrayList;
+
+    iget v2, p0, Lcom/codearts/xhx/MainActivity;->cur:I
+
+    invoke-virtual {v1, v2}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, [Ljava/lang/String;
+
+    invoke-direct {p0, v1}, Lcom/codearts/xhx/MainActivity;->keyOf([Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {p1, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
     move-result-object p1
 
@@ -23668,6 +23933,31 @@
 
     move-result-object v7
 
+    iget-object v8, p0, Lcom/codearts/xhx/MainActivity;->runProvider:Ljava/lang/String;
+
+    if-eqz v8, :provider_filter_done
+
+    invoke-virtual {v8}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v8
+
+    if-nez v8, :provider_filter_done
+
+    iget-object v8, p0, Lcom/codearts/xhx/MainActivity;->runProvider:Ljava/lang/String;
+
+    invoke-direct {p0, v6}, Lcom/codearts/xhx/MainActivity;->providerOf([Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v9
+
+    invoke-virtual {v8, v9}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v8
+
+    if-eqz v8, :provider_filter_done
+
+    goto/16 :goto_33
+
+    :provider_filter_done
     .line 3239
     invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
 
@@ -23959,12 +24249,12 @@
 
     .line 3254
     :cond_156
-    const-string p1, "\u4eca\u65e5\u6240\u6709\u8d26\u53f7\u5df2\u5b8c\u6210\uff0c\u65e0\u9700\u91cd\u590d\u7b7e\u5230"
+    const-string p1, "\u6ca1\u6709\u5f85\u7b7e\u5230\u8d26\u53f7\uff08\u5df2\u7b7e\u6216\u5df2\u6682\u505c\uff09"
 
     invoke-direct {p0, p1}, Lcom/codearts/xhx/MainActivity;->L(Ljava/lang/String;)V
 
     .line 3255
-    const-string p1, "\u4eca\u65e5\u5df2\u5168\u90e8\u7b7e\u5230"
+    const-string p1, "\u6ca1\u6709\u5f85\u7b7e\u5230\u8d26\u53f7"
 
     invoke-direct {p0, p1}, Lcom/codearts/xhx/MainActivity;->toastUi(Ljava/lang/String;)V
 
@@ -24596,6 +24886,27 @@
     return-void
 .end method
 
+.method public final startModule(Ljava/lang/String;)V
+    .registers 3
+
+    if-nez p1, :provider_ready
+
+    const-string p1, ""
+
+    :provider_ready
+    iput-object p1, p0, Lcom/codearts/xhx/MainActivity;->runProvider:Ljava/lang/String;
+
+    const/4 v0, 0x0
+
+    invoke-direct {p0, v0}, Lcom/codearts/xhx/MainActivity;->startAll(Z)V
+
+    const-string v0, ""
+
+    iput-object v0, p0, Lcom/codearts/xhx/MainActivity;->runProvider:Ljava/lang/String;
+
+    return-void
+.end method
+
 .method private startOne(Ljava/lang/String;)V
     .registers 10
 
@@ -24627,6 +24938,61 @@
 
     .line 3266
     :cond_16
+    invoke-direct {p0, p1}, Lcom/codearts/xhx/MainActivity;->keyOf([Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
+
+    move-result-object v1
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "done_"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->today()Ljava/lang/String;
+
+    move-result-object v3
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    const-string v3, "_"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    const/4 v2, 0x0
+
+    invoke-interface {v1, v0, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+
+    move-result v0
+
+    if-eqz v0, :start_one_not_done
+
+    const-string p1, "\u4eca\u65e5\u5df2\u7b7e\u5230\uff0c\u65e0\u9700\u91cd\u590d\u7b7e\u5230"
+
+    invoke-direct {p0, p1}, Lcom/codearts/xhx/MainActivity;->toastUi(Ljava/lang/String;)V
+
+    return-void
+
+    :start_one_not_done
     iget-boolean v0, p0, Lcom/codearts/xhx/MainActivity;->loginMode:Z
 
     if-eqz v0, :cond_1d

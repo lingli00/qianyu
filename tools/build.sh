@@ -27,7 +27,7 @@ aapt2 link \
   --manifest AndroidManifest.xml \
   --min-sdk-version 24 \
   --target-sdk-version 36 \
-  --version-code 10110 \
+  --version-code 10111 \
   --version-name "$VERSION" \
   -o out/resource-template.apk \
   out/compiled-res.zip

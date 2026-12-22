@@ -6,6 +6,7 @@
 (function () {
   var state = { today: '', auto: true, busy: false, login: false, accounts: [], history: [], summary: {}, logs: [], reloginOpen: false };
   var stats = null, statsLoading = false, bills = null, statsTimer = null;
+  var billsRequest = { key: '', at: 0, timer: null, loading: false };
   /* OAuth 链接登录状态：idle / starting / ready / ok / timeout / error */
   var oauth = { phase: 'idle', url: '', msg: '' };
   var tab = 0, view = { k: 'root' }, stack = [];
@@ -137,9 +138,11 @@
   function logMigrate(arr) {
     if (!arr || !arr.length) return;
     try { if (localStorage.getItem('xhx_logmig_v1') === '1') return; } catch (e) { }
+    var seen = {};
+    for (var j = 0; j < logStore.length; j++) seen[String(logStore[j].m || '')] = 1;
     for (var i = arr.length - 1; i >= 0; i--) {
       var m = String(arr[i] || '').trim();
-      if (m) logStore.push({ t: Date.now() - (i + 1) * 1000, m: m });
+      if (m && !seen[m]) { logStore.push({ t: Date.now() - (i + 1) * 1000, m: m }); seen[m] = 1; }
     }
     logPrune(); logSave();
     try { localStorage.setItem('xhx_logmig_v1', '1'); } catch (e) { }
@@ -231,9 +234,25 @@
         cur = ''; curMod = '';
       }
     }
-    var res = [], seen = {};
+    var res = [], seen = {}, successPos = {}, successRank = {};
     for (i = 0; i < out.length; i++) {
       var dt = new Date(out[i].t);
+      if (out[i].key2 && !out[i].bad && / · (成功|今日已签)$/.test(out[i].text)) {
+        var successKey = dt.getFullYear() + '-' + (dt.getMonth() + 1) + '-' + dt.getDate() + '|' +
+          out[i].text.replace(/ · (成功|今日已签)$/, '');
+        var rank = / · 成功$/.test(out[i].text) ? 3 : 2;
+        if (successPos[successKey] != null) {
+          if (rank > successRank[successKey]) {
+            res[successPos[successKey]] = out[i];
+            successRank[successKey] = rank;
+          }
+          continue;
+        }
+        successPos[successKey] = res.length;
+        successRank[successKey] = rank;
+        res.push(out[i]);
+        continue;
+      }
       var key = dt.getFullYear() + '-' + (dt.getMonth() + 1) + '-' + dt.getDate() + '|' + out[i].text + '|' + (out[i].run || 0);
       if (seen[key]) continue;
       seen[key] = 1;
@@ -279,6 +298,24 @@
   function providerAccounts(pid) {
     var out = [], l = accounts();
     for (var i = 0; i < l.length; i++) if ((l[i].provider || 'xhx') === pid) out.push(l[i]);
+    return out;
+  }
+  function historyRank(status) { return status === 'success' ? 3 : (status === 'already' ? 2 : 1); }
+  function normalizeHistory(list) {
+    /* 历史按账号+日期只保留最终状态；成功 > 已领 > 失败。输入通常是新记录在前。 */
+    var out = [], pos = {};
+    for (var i = 0; i < list.length; i++) {
+      var h = list[i];
+      if (!h || !h.date) continue;
+      var key = h.date + '|' + (h.key || h.name || '');
+      if (pos[key] == null) {
+        pos[key] = out.length;
+        out.push(h);
+      } else {
+        var at = pos[key], old = out[at];
+        if (historyRank(h.status) > historyRank(old.status)) out[at] = h;
+      }
+    }
     return out;
   }
   function totalPoints() {
@@ -435,6 +472,10 @@
     var b = $('#topAction');
     if (!act) { b.hidden = true; b.innerHTML = ''; return; }
     b.hidden = false;
+    b.removeAttribute('data-key');
+    b.removeAttribute('data-id');
+    if (act.key) b.setAttribute('data-key', act.key);
+    if (act.id) b.setAttribute('data-id', act.id);
     b.className = 'topact' + (act.ghost ? ' ghost' : '');
     b.innerHTML = esc(act.text);
     if (act.disabled) {
@@ -461,28 +502,37 @@
       list[i].setAttribute('aria-selected', i === tab ? 'true' : 'false');
     }
   }
-  var pillTarget = 0, pillCur = 0, pillRaf = 0;
+  var pillTarget = 0, pillCur = 0, pillRaf = 0, pillFrom = 0, pillStarted = 0;
+  function motionReduced() {
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+    catch (e) { return false; }
+  }
   function paintPill(px) {
     pillCur = px;
     if (pill) pill.style.transform = 'translateX(' + px + 'px)';
   }
   function pillLoop() {
-    pillRaf = 0;
-    var gap = pillTarget - pillCur;
-    if (Math.abs(gap) < 0.5) { paintPill(pillTarget); return; }
-    paintPill(pillCur + gap * 0.26);
-    pillRaf = window.requestAnimationFrame(pillLoop);
+    var now = arguments.length ? arguments[0] : Date.now();
+    if (!pillStarted) pillStarted = now;
+    var k = Math.min(1, (now - pillStarted) / 380);
+    var e = 1 - Math.pow(1 - k, 4);
+    paintPill(pillFrom + (pillTarget - pillFrom) * e);
+    if (k < 1) pillRaf = window.requestAnimationFrame(pillLoop);
+    else { pillRaf = 0; paintPill(pillTarget); }
   }
   function setPill(i, extraPx, animate) {
     if (!pill) return;
     pillTarget = i * tabW + 7 + (extraPx || 0);
-    if (animate) {
-      if (pillRaf) { window.cancelAnimationFrame(pillRaf); pillRaf = 0; }
-      pill.style.transition = '';
-      paintPill(pillTarget);
-    } else {
+    if (animate && !motionReduced()) {
+      if (pillRaf) window.cancelAnimationFrame(pillRaf);
+      pillFrom = pillCur;
+      pillStarted = 0;
       pill.style.transition = 'none';
-      if (!pillRaf) pillRaf = window.requestAnimationFrame(pillLoop);
+      pillRaf = window.requestAnimationFrame(pillLoop);
+    } else {
+      if (pillRaf) { window.cancelAnimationFrame(pillRaf); pillRaf = 0; }
+      pill.style.transition = 'none';
+      paintPill(pillTarget);
     }
   }
   var trackX = 0, trackRaf = 0;
@@ -496,6 +546,7 @@
   /* 松手后的缓动：easeOutQuart 380ms，手指抬起后整页继续滑到位，而不是瞬间跳 */
   function animateTrack(toX, dur) {
     stopTrackAnim();
+    if (motionReduced()) { if (pager) pager.style.transition = 'none'; applyTrack(toX); return; }
     var fromX = trackX, t0 = 0;
     if (pager) pager.style.transition = 'none';
     function step(t) {
@@ -517,7 +568,7 @@
     paintTabs();
     setTrack(-i * pageW, animate !== false);
     setPill(i, 0, animate !== false);
-    if (animate !== false) buzz(6);
+    if (animate !== false && !motionReduced()) buzz(6);
     main.classList.remove('dragging');
   }
 
@@ -533,10 +584,19 @@
       detail.hidden = true;
       setHead(TABS[tab] === 'home' ? '签到' : (TABS[tab] === 'stats' ? '统计' : '日志'), headSub(), headAct());
       if (!dragging && !trackRaf) setTrack(-tab * pageW, false);
-      setPill(tab, 0, false);
+      if (!pillRaf) setPill(tab, 0, false);
     } else {
       detail.hidden = false;
       renderDetail();
+    }
+    enhanceTap(document);
+  }
+  function enhanceTap(root) {
+    var els = root.querySelectorAll('.tap');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+      if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
     }
   }
   function headSub() {
@@ -548,14 +608,22 @@
     if (view.k !== 'root') return null;
     if (tab === 0 && accounts().length && !state.busy) {
       var n = pendingCount();
+      if (!n && pausedCount() > 0) {
+        return { text: doneCount() >= accounts().length ? '全部已签' : (pausedCount() >= accounts().length ? '全部暂停' : '部分暂停'), disabled: true, ghost: true };
+      }
       /* C4：有未签 → 「补签 N 个」；全签 → 「全部已签」置灰 */
       return n > 0 ? { text: '补签 ' + n + ' 个', act: 'checkinAll' } : { text: '全部已签', disabled: true, ghost: true };
     }
-    if (tab === 1) return { text: statsLoading ? '读取中…' : '刷新', act: 'statsRefresh', ghost: true };
+    if (tab === 1) return statsLoading ? { text: '读取中…', disabled: true, ghost: true } : { text: '刷新', act: 'statsRefresh', ghost: true };
     return null;
   }
 
   /* 还没签、且没被暂停的账号数（「补签 N 个」用） */
+  function pausedCount() {
+    var n = 0, l = accounts();
+    for (var i = 0; i < l.length; i++) if (l[i].paused) n++;
+    return n;
+  }
   function pendingCount() {
     var n = 0, l = accounts();
     for (var i = 0; i < l.length; i++) if (!l[i].doneToday && !l[i].paused) n++;
@@ -712,7 +780,7 @@
       '<div class="row" style="margin-top:10px;gap:8px">' +
       '<button class="btn btn-primary" data-act="backupExport">导出账号</button>' +
       '<button class="btn btn-ghost" data-act="backupImport">一键导入账号</button></div></div>';
-    h += '<div class="app-foot">签屿 1.1.10 · 多平台签到，数据保存在本机</div>';
+    h += '<div class="app-foot">签屿 0.1.10 · 多平台签到，数据保存在本机</div>';
     box.innerHTML = h;
     if (active) setHead('签到', headSub(), accounts().length && !state.busy ? headAct() : null);
   }
@@ -771,296 +839,7 @@
     }
     h += '<div class="card"><div class="mini dim">口径：临期按各模块自己的到期时间汇总（小浣熊按账单 expire_at，WorkBuddy 按积分包周期到期 CycleEndTime），24h 计入 3 天和 7 天。账号用量每档「N 个 · 共 X 分」= 该档到期积分包个数 / 这些包的剩余积分合计；读取失败多因站点限流，点刷新可重试。</div></div>';
     box.innerHTML = h;
-    if (active) setHead('统计', headSub(), { text: statsLoading ? '读取中…' : '刷新', act: 'statsRefresh', ghost: true });
-  }
-
-  function statsHist() {
-    var hs = state.history || [], out = [];
-    for (var i = 0; i < hs.length; i++) {
-      var h = hs[i];
-      if (!h || !h.date) continue;
-      if (h.status !== 'success' && h.status !== 'already') continue;
-      out.push(h);
-    }
-    return out;
-  }
-  function statsHistAll() {
-    var hs = state.history || [], out = [];
-    for (var i = 0; i < hs.length; i++) {
-      var h = hs[i];
-      if (h && h.date) out.push(h);
-    }
-    return out;
-  }
-  function statsDayMap() {
-    var hs = statsHist(), map = {};
-    for (var i = 0; i < hs.length; i++) {
-      var d = hs[i].date, k = hs[i].name || '';
-      if (!map[d]) map[d] = {};
-      map[d][k] = 1;
-    }
-    return map;
-  }
-  function statsStreak() {
-    var map = statsDayMap(), d = new Date(), n = 0;
-    for (var i = 0; i < 400; i++) {
-      var iso = fmtDate(d);
-      var cnt = 0, m = map[iso];
-      if (m) for (var k in m) if (m.hasOwnProperty(k)) cnt++;
-      if (cnt === 0) { if (i === 0) { d.setDate(d.getDate() - 1); continue; } break; }
-      n++;
-      d.setDate(d.getDate() - 1);
-    }
-    return n;
-  }
-  function fmtDate(d) {
-    var m = d.getMonth() + 1, dd = d.getDate();
-    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd;
-  }
-  function showHeatDetail(box, iso) {
-    var hist = state.history || [], rows = [], seen = {};
-    for (var i = 0; i < hist.length; i++) {
-      var r = hist[i];
-      if (!r || r.date !== iso) continue;
-      if (seen[r.name]) continue;
-      seen[r.name] = 1;
-      rows.push({ n: r.name, s: r.status });
-    }
-    var rank = { fail: 0, success: 1, already: 2 };
-    rows.sort(function (a, b) { return (rank[a.s] != null ? rank[a.s] : 2) - (rank[b.s] != null ? rank[b.s] : 2); });
-    var alist = accounts(), miss = [];
-    for (var j = 0; j < alist.length; j++) if (alist[j].alias && !seen[alist[j].alias]) miss.push(alist[j].alias);
-    var dt = new Date(iso + 'T00:00:00');
-    var wk = '\u65e5\u4e00\u4e8c\u4e09\u56db\u4e94\u516d'.charAt(dt.getDay());
-    var hh = '<div class="hd-card" id="hmDetail"><div class="row between"><b>' + iso + ' \u00b7 \u5468' + wk + '</b>' +
-      '<span class="mini dim">\u70b9\u5176\u4ed6\u683c\u5b50\u5207\u6362</span></div>';
-    if (!rows.length && !miss.length) hh += '<div class="small dim" style="margin-top:6px">\u8fd9\u5929\u6ca1\u6709\u7b7e\u5230\u8bb0\u5f55</div>';
-    var maxRows = 6;
-    for (var k = 0; k < rows.length && k < maxRows; k++) {
-      var st = rows[k].s, ok = (st === 'success' || st === 'already');
-      hh += '<div class="hd-row"><span>' + esc(rows[k].n) + '</span><b class="' + (ok ? 'hd-ok' : (st === 'fail' ? 'hd-no' : '')) + '">' +
-        (ok ? '\u5df2\u7b7e\u5230' : (st === 'fail' ? '\u7b7e\u5230\u5931\u8d25' : '\u672a\u7b7e\u5230')) + '</b></div>';
-    }
-    if (rows.length > maxRows) {
-      hh += '<div class="hd-row"><span class="mini dim">\u53e6\u6709 ' + (rows.length - maxRows) + ' \u4e2a\u8d26\u53f7\u5df2\u8bb0\u5f55</span><b class="mini dim">&mdash;</b></div>';
-    }
-    if (miss.length) {
-      var missTxt = miss.slice(0, 3).join('\u3001') + (miss.length > 3 ? ' \u7b49 ' + miss.length + ' \u4e2a' : '');
-      hh += '<div class="hd-row"><span class="mini dim">\u672a\u8bb0\u5f55\uff1a' + esc(missTxt) + '</span><b class="mini dim">&mdash;</b></div>';
-    }
-    hh += '</div>';
-    var old = box.querySelector('#hmDetail');
-    if (old && old.parentNode) old.parentNode.removeChild(old);
-    var wrap = box.querySelector('.hm-wrap');
-    if (wrap && wrap.parentNode) wrap.parentNode.insertAdjacentHTML('beforeend', hh);
-  }
-
-  function renderStats2(box, active) {
-    var list = accounts(), n = list.length, total = 0, done = 0, bad = 0;
-    for (var i = 0; i < n; i++) {
-      var a = list[i];
-      if (a.balance > 0) total += a.balance;
-      if (a.doneToday) done++;
-      if (a.manualBad || a.status === 'invalid' || a.status === 'fail') bad++;
-    }
-    var hs = statsHist();
-    var all = statsHistAll();
-    var okc = 0, succ = 0, failc = 0, earn30 = 0;
-    var today = new Date();
-    var start30 = new Date(today.getTime() - 29 * 86400000);
-    for (var i2 = 0; i2 < all.length; i2++) {
-      var h2 = all[i2];
-      if (h2.status === 'success' || h2.status === 'already') {
-        okc++;
-        if (h2.status === 'success') {
-          succ++;
-          var b0 = Number(h2.before), a0 = Number(h2.after);
-          if (a0 > b0 && b0 >= 0 && new Date(h2.date + 'T00:00:00') >= start30) earn30 += a0 - b0;
-        }
-      } else if (h2.status === 'fail') failc++;
-    }
-    var tot = okc + failc;
-    var rate = tot > 0 ? Math.round(okc / tot * 100) : 0;
-    var streak = statsStreak();
-
-    var h = '<div class="nc-grid">' +
-      '<div class="nc"><div class="v">' + streak + '</div><div class="k">连续天数</div></div>' +
-      '<div class="nc"><div class="v">' + done + '/' + n + '</div><div class="k">今日已签</div></div>' +
-      '<div class="nc"><div class="v">' + (rate) + '%</div><div class="k">成功率</div></div>' +
-      '<div class="nc"><div class="v">' + points(total) + '</div><div class="k">总积分</div></div></div>';
-
-    h += '<div class="sec"><h2>近 30 天积分</h2><span class="mini dim">按余额差计</span></div>' +
-      '<div class="card" style="padding:14px"><div class="row between"><b style="font-size:22px">' + (earn30 > 0 ? '+' : '') + earn30 + '</b>' +
-      '<span class="mini dim">完成 ' + okc + ' 次 · 失败 ' + failc + ' 次</span></div></div>';
-
-    // 热力图：固定 26 个完整周（周一开始），未来日期不绘制颜色
-    var map = statsDayMap();
-    var end = new Date(); end.setHours(0, 0, 0, 0);
-    var monday = new Date(end.getTime());
-    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-    var start = new Date(monday.getTime() - 25 * 7 * 86400000);
-    var lv = function (c) { return c <= 0 ? 0 : (c >= 3 ? 4 : c + 1); };
-    var hm = '<div class="hm-wrap"><div class="hm">', hmDays = 0;
-    for (var c = 0; c < 26; c++) {
-      hm += '<div class="hm-col">';
-      for (var r = 0; r < 7; r++) {
-        var dt = new Date(start.getTime() + (c * 7 + r) * 86400000);
-        if (dt > end) { hm += '<i class="hm-cell future"></i>'; continue; }
-        var iso = fmtDate(dt), cnt = 0, mm = map[iso];
-        if (mm) for (var k2 in mm) if (mm.hasOwnProperty(k2)) cnt++;
-        var isToday = fmtDate(end) === iso;
-        if (cnt > 0) hmDays++;
-        hm += '<i class="hm-cell lv' + lv(cnt) + (isToday ? ' today' : '') + (state.heatDay === iso ? ' sel' : '') + '" data-day="' + iso + '"></i>';
-      }
-      hm += '</div>';
-    }
-    hm += '</div></div>';
-    h += '<div class="sec"><h2>签到热力图</h2><span class="mini dim">近 26 周 · ' + hmDays + ' 天有记录</span></div>' +
-      '<div class="card" style="padding:12px">' + hm +
-      '<div class="hm-legend">少<i style="background:rgba(23,32,64,.07)"></i>' +
-      '<i style="background:#c9d8ff"></i><i style="background:#8fabff"></i>' +
-      '<i style="background:#5b7cff"></i><i style="background:#2f4fd8"></i>多</div></div>';
-
-    // 趋势：近 30 天按模块堆叠（分色）
-    var alias2pid = {}, alist = accounts();
-    for (var ai = 0; ai < alist.length; ai++) {
-      var pa = alist[ai], pp = pa.provider || 'xhx';
-      if (pa.alias) alias2pid[pa.alias] = pp;
-      if (pa.name && !alias2pid[pa.name]) alias2pid[pa.name] = pp;
-    }
-    var mods = [];
-    for (var mi = 0; mi < MODULE_ORDER.length; mi++) if (providerAccounts(MODULE_ORDER[mi]).length) mods.push(MODULE_ORDER[mi]);
-    var COLS = ['#5b7cff','#2fbf71','#f5a623','#e05c8a','#8e6cff','#00b3c4','#ff7a45','#7a8a99','#c9a227','#4caf50','#607d8b'];
-    var days30 = [], histAll = state.history || [];
-    for (var ti = 29; ti >= 0; ti--) {
-      var iso3 = fmtDate(new Date(end.getTime() - ti * 86400000));
-      var per3 = {}, seen3 = {};
-      for (var hi = 0; hi < histAll.length; hi++) {
-        var hh = histAll[hi];
-        if (!hh || hh.date !== iso3) continue;
-        if (hh.status !== 'success' && hh.status !== 'already') continue;
-        var pid2 = alias2pid[hh.name] || '';
-        if (!pid2) continue;
-        if (seen3[hh.name]) continue;
-        seen3[hh.name] = 1;
-        per3[pid2] = (per3[pid2] || 0) + 1;
-      }
-      days30.push(per3);
-    }
-    var maxDay = 1;
-    for (var di = 0; di < days30.length; di++) {
-      var ssum = 0;
-      for (var mk in days30[di]) if (days30[di].hasOwnProperty(mk)) ssum += days30[di][mk];
-      if (ssum > maxDay) maxDay = ssum;
-    }
-    var TW = 300, TH = 96, colW = (TW - 12) / 30, barW = 6, stk = '';
-    for (var ci = 0; ci < 30; ci++) {
-      var xx = 6 + ci * colW, yy = TH - 6;
-      for (var mj = 0; mj < mods.length; mj++) {
-        var vv = days30[ci][mods[mj]] || 0;
-        if (!vv) continue;
-        var hh2 = (vv / maxDay) * (TH - 16);
-        yy -= hh2;
-        stk += '<rect x="' + xx.toFixed(1) + '" y="' + yy.toFixed(1) + '" width="' + barW + '" height="' + hh2.toFixed(1) + '" fill="' + COLS[mj % COLS.length] + '" rx="1"/>';
-      }
-    }
-    var lg2 = '';
-    for (var li = 0; li < mods.length; li++) lg2 += '<span class="stk-i"><i style="background:' + COLS[li % COLS.length] + '"></i>' + esc(MODULES[mods[li]].name) + '</span>';
-    h += '<div class="sec"><h2>近 30 天趋势</h2><span class="mini dim">按模块堆叠 · 每天签了几家</span></div>' +
-      '<div class="card" style="padding:12px 12px 8px">' +
-      '<svg viewBox="0 0 ' + TW + ' ' + TH + '" width="100%" height="96" preserveAspectRatio="none">' + stk + '</svg>' +
-      '<div class="stk-legend">' + lg2 + '</div>' +
-      '<div class="row between" style="margin-top:4px"><span class="mini dim">' + fmtDate(new Date(end.getTime() - 29 * 86400000)).slice(5) + '</span><span class="mini dim">今天</span></div></div>';
-
-    // 勋章墙
-    var wbDays = {}, trDays = {};
-    for (var i5 = 0; i5 < hs.length; i5++) {
-      var nm = (hs[i5].name || '').toLowerCase();
-      var dd = hs[i5].date;
-      if (nm.indexOf('workbuddy') >= 0 || nm.indexOf('比企谷') >= 0 || nm.indexOf('flyme') >= 0) wbDays[dd] = 1;
-      if (nm.indexOf('trae') >= 0) trDays[dd] = 1;
-    }
-    var cntKeys = function (o) { var c = 0; for (var kk in o) if (o.hasOwnProperty(kk)) c++; return c; };
-    var badges = [
-      { e: '🌱', n: '初来乍到', on: streak >= 7 },
-      { e: '🌳', n: '全勤一月', on: streak >= 30 },
-      { e: '👑', n: '百日王者', on: streak >= 100 },
-      { e: '🎯', n: '神枪手', on: succ >= 50 },
-      { e: '🏆', n: '百战不殆', on: succ >= 200 },
-      { e: '🛡️', n: '稳健选手', on: tot >= 20 && rate >= 95 },
-      { e: '🧩', n: 'WB 老友', on: cntKeys(wbDays) >= 30 },
-      { e: '🚀', n: 'Trae 飞行员', on: cntKeys(trDays) >= 30 },
-    ];
-    var got = 0, bw = '';
-    for (var i6 = 0; i6 < badges.length; i6++) {
-      if (badges[i6].on) got++;
-      bw += '<div class="badge' + (badges[i6].on ? ' on' : '') + '"><div class="e">' + badges[i6].e + '</div><span class="n">' + badges[i6].n + '</span></div>';
-    }
-    h += '<div class="sec"><h2>勋章墙</h2><span class="mini dim">' + got + ' / ' + badges.length + ' 已点亮</span></div>' +
-      '<div class="badge-wall">' + bw + '</div>';
-
-    // 年度报表
-    var yr = today.getFullYear(), yCnt = 0, yDays = {}, yBestM = '', yBestC = 0, mCnt = {};
-    for (var i7 = 0; i7 < hs.length; i7++) {
-      var hd = hs[i7].date || '';
-      if (hd.indexOf(String(yr)) !== 0) continue;
-      yCnt++;
-      yDays[hd] = 1;
-      var mo = hd.slice(5, 7);
-      mCnt[mo] = (mCnt[mo] || 0) + 1;
-      if (mCnt[mo] > yBestC) { yBestC = mCnt[mo]; yBestM = mo; }
-    }
-    h += '<div class="sec"><h2>年度报表</h2><span class="mini dim">' + yr + ' 年</span></div>' +
-      '<div class="yr-grid">' +
-      '<div class="yr-item"><div class="v">' + yCnt + '</div><div class="k">签到次数</div></div>' +
-      '<div class="yr-item"><div class="v">' + cntKeys(yDays) + '</div><div class="k">打卡天数</div></div>' +
-      '<div class="yr-item"><div class="v">' + points(total) + '</div><div class="k">当前总积分</div></div>' +
-      '<div class="yr-item"><div class="v">' + (yBestM ? parseInt(yBestM, 10) + '月' : '—') + '</div><div class="k">最勤月份</div></div>' +
-      '</div>';
-
-    // 模块 → 账号清单（保留）
-    for (var m = 0; m < MODULE_ORDER.length; m++) {
-      var pid = MODULE_ORDER[m], arr = providerAccounts(pid);
-      if (!arr.length) continue;
-      var st = moduleStats(pid);
-      h += '<div class="sec"><h2>' + modIcon(pid, 'tiny') + esc(MODULES[pid].name) + '</h2>' +
-        '<span class="mini dim">' + st.n + ' 个账号 · ' + points(st.pts) + '</span></div>';
-      for (var k = 0; k < arr.length; k++) {
-        var b = arr[k];
-        h += '<div class="card tap" data-act="acct" data-key="' + esc(b.key) + '">' +
-          '<div class="row between"><b style="font-size:14px">' + esc(displayName(b)) + '</b>' +
-          '<span class="n">' + (b.balance >= 0 ? points(b.balance) : '<span class="mini dim">&mdash;</span>') + '</span></div>' +
-          '<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">' +
-          (b.status === 'invalid' ? '<span class="chip bad">登录失效</span>' : (b.doneToday ? '<span class="chip good">今日已签</span>' : '<span class="chip plain">未签</span>')) +
-          '<span class="chip plain">' + esc(MODULES[pid].group) + '</span></div></div>';
-      }
-    }
-    box.innerHTML = h;
-    var hw2 = box.querySelector('.hm-wrap');
-    if (hw2) hw2.scrollLeft = 999999;
-    if (box.getAttribute('data-heat') !== '1') {
-      box.setAttribute('data-heat', '1');
-      var lastPick = 0;
-      var heatPick = function (e) {
-        var t = e.target;
-        if (!t || !t.closest) return;
-        var cell = t.closest('.hm-cell[data-day]');
-        if (!cell) return;
-        var day = cell.getAttribute('data-day');
-        if (!day) return;
-        var now = new Date().getTime();
-        if (now - lastPick < 400) return;
-        lastPick = now;
-        state.heatDay = day;
-        var sel = box.querySelectorAll('.hm-cell.sel');
-        for (var si = 0; si < sel.length; si++) sel[si].classList.remove('sel');
-        cell.classList.add('sel');
-        showHeatDetail(box, day);
-      };
-      box.addEventListener('click', heatPick);
-    }
-    showHeatDetail(box, state.heatDay || fmtDate(new Date()));
-    if (active) setHead('分析', headSub(), { text: statsLoading ? '读取中…' : '刷新', act: 'statsRefresh', ghost: true });
+    if (active) setHead('统计', headSub(), statsLoading ? { text: '读取中…', disabled: true, ghost: true } : { text: '刷新', act: 'statsRefresh', ghost: true });
   }
 
   function renderLogs(box, active) {
@@ -1113,7 +892,14 @@
     var m = MODULES[id] || { name: id, group: '', color: '#2f6bff', badge: '?', caps: '', login: 'phone' };
     var n = list.length, done = 0, pts = 0;
     for (var i = 0; i < n; i++) { if (list[i].doneToday) done++; if (list[i].balance > 0) pts += list[i].balance; }
-    setHead(m.name, m.group + ' · ' + n + ' 个账号', n && !state.busy ? { text: '签到', act: 'checkinAll' } : null);
+    var moduleAction = null, modulePending = 0;
+    for (var pi = 0; pi < list.length; pi++) if (!list[pi].doneToday && !list[pi].paused) modulePending++;
+    if (n && !state.busy) {
+      moduleAction = !modulePending
+        ? { text: done >= n ? '今日已签' : '无待签账号', disabled: true, ghost: true }
+        : { text: '签到', act: 'checkinAll', id: id };
+    }
+    setHead(m.name, m.group + ' · ' + n + ' 个账号', moduleAction);
     var h = '<button class="back" data-act="back">‹ 全部模块</button>';
     h += '<div class="hero" style="background:linear-gradient(135deg,' + m.color + ',#3f6fe8)">' +
       '<div class="hero-top">' + modIcon(id, 'hero') +
@@ -1156,7 +942,9 @@
           '<div class="btnrow' + (id === 'workbuddy' ? ' grid3' : '') + '" style="margin-top:10px">' +
       (needRelogin
         ? '<button class="btn btn-primary" data-act="loginPage" data-id="minimax">重新登录</button>'
-        : '<button class="btn btn-primary" data-act="checkin" data-key="' + esc(a.key) + '">签到</button>') +
+        : (a.doneToday
+          ? '<button class="btn btn-ghost" disabled>今日已签</button>'
+          : '<button class="btn btn-primary" data-act="checkin" data-key="' + esc(a.key) + '">签到</button>')) +
           (id === 'workbuddy' ? '<button class="btn btn-ghost" data-act="wbTasks" data-key="' + esc(a.key) + '">任务中心</button>' : '') +
           (id === 'workbuddy' ? '<button class="btn btn-ghost" data-act="wbGrowth" data-key="' + esc(a.key) + '">一键领奖</button>' : '') +
           '<button class="btn btn-ghost" data-act="acct" data-key="' + esc(a.key) + '">详情</button>' +
@@ -1230,9 +1018,12 @@
     if (!a) { view = { k: 'root' }; stack = []; return render(); }
     var m = MODULES[a.provider] || MODULES.xhx;
     var needRelogin = a.provider === 'minimax' && (a.status === 'invalid' || a.manualBad);
-    setHead(displayName(a), m.name + ' · ' + shortId(a.uid), needRelogin
+    var accountAction = needRelogin
       ? { text: '重新登录', act: 'loginPage', id: 'minimax' }
-      : { text: '立即签到', act: 'checkin', key: a.key });
+      : (a.doneToday
+        ? { text: '今日已签', disabled: true, ghost: true }
+        : { text: '立即签到', act: 'checkin', key: a.key });
+    setHead(displayName(a), m.name + ' · ' + shortId(a.uid), accountAction);
     var ex = expiryOf(a.key);
     var h = '<button class="back" data-act="back">‹ ' + esc(m.name) + '</button>';
     if (needRelogin) {
@@ -1242,7 +1033,7 @@
     }
     h += '<div class="card"><div class="row between">' +
       '<div class="col"><span class="mini dim">当前积分</span>' +
-      '<span style="font-size:34px;font-weight:800;letter-spacing:-1px">' + (a.balance >= 0 ? a.balance : '—') + '</span></div>' +
+      '<span class="balance-value" style="font-size:34px;font-weight:800;letter-spacing:-1px">' + (a.balance >= 0 ? a.balance : '—') + '</span></div>' +
       '<div>' + statusChip(a) + '</div></div>' +
       '<div class="line"><span class="t dim">账号 ID</span><span class="n mono">' + esc(a.uid || '—') + '</span></div>' +
       '<div class="line"><span class="t dim">来源</span><span class="n">' + esc(a.source || '官网登录') + '</span></div>' +
@@ -1251,7 +1042,9 @@
       '<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">' +
       (needRelogin
         ? '<button class="btn btn-primary" data-act="loginPage" data-id="minimax">重新登录</button>'
-        : '<button class="btn btn-primary" data-act="checkin" data-key="' + esc(a.key) + '">立即签到</button>') +
+        : (a.doneToday
+          ? '<button class="btn btn-ghost" disabled>今日已签</button>'
+          : '<button class="btn btn-primary" data-act="checkin" data-key="' + esc(a.key) + '">立即签到</button>')) +
       '<button class="btn btn-ghost" data-act="pause" data-key="' + esc(a.key) + '">' + (a.paused ? '恢复账号' : '暂停账号') + '</button>' +
       '<button class="btn btn-ghost" data-act="markBad" data-key="' + esc(a.key) + '">' + (a.manualBad ? '取消异常' : '标注异常') + '</button>' +
       '<button class="btn btn-danger" data-act="del" data-key="' + esc(a.key) + '">删除</button></div></div>';
@@ -1259,10 +1052,10 @@
       expiryAccountHtml(a.key) + '</div>';
     h += '<div class="sec"><h2>积分流水</h2><span class="mini dim">来自站点账单</span></div><div class="card" id="billsBox">' +
       '<div class="small dim">读取中…</div></div>';
-    h += '<div class="sec"><h2>签到历史</h2><span class="mini dim" data-act="clearHistory" data-key="' + esc(a.key) + '">清空</span></div><div class="card">';
+    h += '<div class="sec"><h2>签到历史</h2><button class="link-btn" data-act="clearHistory" data-key="' + esc(a.key) + '">清空</button></div><div class="card">';
     var his = state.history || [], shown = 0;
     for (var i = 0; i < his.length && shown < 10; i++) {
-      if (his[i].name !== a.alias) continue;
+      if (his[i].key ? his[i].key !== a.key : his[i].name !== a.alias) continue;
       shown++;
       h += '<div class="line"><span class="t">' + esc(his[i].date) + '</span><span class="n ' +
         (his[i].status === 'success' ? 'pos' : (his[i].status === 'already' ? '' : 'neg')) + '">' +
@@ -1271,44 +1064,7 @@
     if (!shown) h += '<div class="small dim">暂无历史记录</div>';
     h += '</div>';
     detail.innerHTML = h;
-    api('bills', { key: a.key });
-  }
-
-  /* 积分包清单（名称 / 剩余 / 到期）+ 合计：少一个包能一眼看出来 */
-  function renderPacks() {
-    var box = document.getElementById('packsBox');
-    var sub = document.getElementById('packsSub');
-    if (!box || !bills) return;
-    var packs = bills.packs;
-    /* 有些模块（如 TeleAgent）只给逐包明细、不给 packs 字段：从 items 兜底推导，避免显示「不提供逐包额度」 */
-    if (!packs && bills.items && bills.items.length && (bills.items[0].kind === 'package' || bills.items[0].remaining != null)) {
-      packs = [];
-      var psum = 0;
-      for (var pi = 0; pi < bills.items.length; pi++) {
-        var pit = bills.items[pi];
-        if (!pit || (pit.kind !== 'package' && pit.remaining == null)) continue;
-        var ptotal = Number(pit.points);
-        if (!ptotal) ptotal = (Number(pit.remaining) || 0) + (Number(pit.used) || 0);
-        packs.push({ name: pit.name || '积分包', points: ptotal, expire: pit.expire || '' });
-        psum += ptotal;
-      }
-      bills.packs = packs;
-      bills.packsTotal = psum;
-    }
-    if (!packs) { box.innerHTML = '<div class="small dim">该模块不提供逐包额度</div>'; if (sub) sub.textContent = ''; return; }
-    if (!packs.length) { box.innerHTML = '<div class="small dim">当前没有生效中的积分包</div>'; if (sub) sub.textContent = '0 个'; return; }
-    var total = Number(bills.packsTotal) || 0, h = '';
-    for (var i = 0; i < packs.length; i++) {
-      var p = packs[i];
-      h += '<div class="line"><span class="t">' + esc(p.name || '积分包') +
-        '<span class="mini dim">' + (p.expire ? '到期 ' + esc(String(p.expire).slice(0, 16)) : '长期') + '</span></span>' +
-        '<span class="n pos">' + fmt2(Number(p.points) || 0) + '</span></div>';
-    }
-    h += '<div class="line" style="border-top:1px dashed rgba(0,0,0,.08);margin-top:4px;padding-top:8px">' +
-      '<span class="t"><b>合计 ' + packs.length + ' 个积分包</b></span>' +
-      '<span class="n"><b>' + fmt2(total) + ' 分</b></span></div>';
-    box.innerHTML = h;
-    if (sub) sub.textContent = packs.length + ' 个 · 合计 ' + fmt2(total) + ' 分';
+    requestBills(a.key);
   }
 
   function renderBills() {
@@ -1316,13 +1072,14 @@
     if (!box || !bills) return;
     var a = acct(view.k === 'account' ? view.key : '');
     if (!a || bills.key !== a.key) return;
+    if (bills.loading) { box.innerHTML = '<div class="small dim">正在读取积分流水…</div>'; return; }
     if (bills.error) {
       box.innerHTML = '<div class="small dim">流水读取失败：' + esc(bills.error) + '</div>' +
         '<button class="btn btn-ghost btn-block" data-act="reBills" data-key="' + esc(a.key) + '">重试</button>';
       return;
     }
     if (!bills.items || !bills.items.length) { box.innerHTML = '<div class="small dim">' + esc(bills.hint || '接口没有返回流水（可能今天没有变动）') + '</div>'; return; }
-    var h = '', i, it, v, meta, sumP = 0, sumU = 0;
+    var h = '', i, it, v, meta, sumP = 0;
     for (i = 0; i < bills.items.length; i++) {
       it = bills.items[i];
       var isPack = (it.kind === 'package' || it.remaining != null);
@@ -1334,7 +1091,7 @@
         if (it.expire) meta.push('到期 ' + String(it.expire).slice(0, 16));
         if (Number(it.used) > 0) meta.push('已用 ' + fmt2(it.used));
         if (it.source) meta.push(it.source);
-        sumP += v; sumU += Number(it.used) || 0;
+        sumP += v;
         var left = Number(it.remaining);
         var tail = (left >= 0) ? ('剩余 ' + fmt2(left)) : ('额度 ' + fmt2(v));
         h += '<div class="line"><span class="t">' + esc(it.name || '积分包') +
@@ -1367,7 +1124,7 @@
     return 'xhx';
   }
   function dExpiry() {
-    setHead('到期明细', '模块 → 账号 → 管理', null);
+    setHead('到期明细', '模块 → 账号 → 管理', { text: '刷新', act: 'statsRefresh', ghost: true });
     var t = stats && stats.totals ? stats.totals : { expiry24h: 0, expiry3d: 0, expiry7d: 0 };
     var h = '<button class="back" data-act="back">‹ 返回</button>';
     h += '<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap">' +
@@ -1570,6 +1327,25 @@
     api('stats', { force: !!force, manual: !!manual });
     render();
   }
+  function requestBills(key, force) {
+    if (!key) return;
+    var now = Date.now();
+    if (!force && billsRequest.key === key && (billsRequest.loading || now - billsRequest.at < 6000)) {
+      if (bills && bills.key === key && !bills.loading && view.k === 'account' && view.key === key) renderBills();
+      return;
+    }
+    if (billsRequest.timer) clearTimeout(billsRequest.timer);
+    billsRequest = { key: key, at: now, timer: null, loading: true };
+    if (!bills || bills.key !== key) bills = { key: key, loading: true };
+    api('bills', { key: key });
+    billsRequest.timer = setTimeout(function () {
+      if (billsRequest.key !== key || !billsRequest.loading) return;
+      billsRequest.loading = false;
+      billsRequest.at = Date.now();
+      bills = { key: key, error: '账单读取超时，请稍后重试' };
+      if (view.k === 'account' && view.key === key) renderBills();
+    }, 22000);
+  }
   function loadData(cb) {
     logLoad();
     var d = api('data');
@@ -1579,7 +1355,7 @@
       state.busy = !!d.busy;
       state.login = !!d.login;
       state.accounts = d.accounts || [];
-      state.history = d.history || [];
+      state.history = normalizeHistory(d.history || []);
       state.summary = d.summary || {};
       state.logs = d.logs || [];
       logMigrate(state.logs);
@@ -1593,7 +1369,7 @@
     render();
     // 进入即刷新：模块子页拉该模块全部账号，账号页再拉该账号 + 流水
     if (v.k === 'module' && v.id) api('probe', { provider: v.id });
-    if (v.k === 'account' && v.key) { api('probeOne', { key: v.key }); api('bills', { key: v.key }); }
+    if (v.k === 'account' && v.key) { api('probeOne', { key: v.key }); requestBills(v.key); }
   }
   /* 切一级 Tab 时强制回到一级页：模块子页/详情/登录页都不允许“盖住”统计与日志 */
   function resetRoot() {
@@ -1604,7 +1380,7 @@
   window.XHXUI = {
     onState: function () {
       loadData(function () { render(); });
-      if (view.k === 'account' && view.key) api('bills', { key: view.key });
+      if (view.k === 'account' && view.key) requestBills(view.key);
     },
     onLog: function (t) {
       logAdd(String(t));
@@ -1635,7 +1411,25 @@
       toast(arr.length ? ('读到 ' + arr.length + ' 个成长任务') : '站点未返回成长任务');
     },
     onBills: function (json) {
-      try { bills = JSON.parse(json); } catch (e) { bills = null; }
+      var parsed;
+      try {
+        parsed = JSON.parse(json);
+        if (!parsed || typeof parsed !== 'object') throw new Error('bad bills');
+      } catch (e) {
+        parsed = null;
+      }
+      var currentKey = billsRequest.key || (view.key || '');
+      /* 迟到的其他账号响应：不能清除当前账号的加载态/超时计时器。 */
+      if (parsed && parsed.key && currentKey && parsed.key !== currentKey) return;
+      if (parsed && parsed.key && view.k === 'account' && view.key && parsed.key !== view.key) return;
+      if (billsRequest.timer) clearTimeout(billsRequest.timer);
+      billsRequest.loading = false;
+      billsRequest.at = Date.now();
+      if (parsed) {
+        bills = parsed;
+      } else {
+        bills = { key: billsRequest.key || (view.key || ''), error: '账单数据格式错误，请重试' };
+      }
       if (view.k === 'account') renderBills();
     },
     onBusy: function (b) { state.busy = !!b; render(); },
@@ -1672,6 +1466,7 @@
     toast: function (m) { toast(m); },
     onBack: function () {
       try {
+        if ($('#sheetMask').className.indexOf('show') >= 0) { hideSheet(); return 'handled'; }
         if (view.k !== 'root') {
           view = stack.pop() || { k: 'root' };
           if (detail) detail.scrollTop = 0;
@@ -1721,8 +1516,12 @@
       else if (tab === 1) requestStats(false);
       return;
     }
-    if (act === 'checkinAll') { api('checkinAll'); toast('开始签到…'); return; }
-    if (act === 'checkin') { api('checkin', { key: key }); toast('开始签到…'); return; }
+    if (act === 'checkinAll') { api('checkinAll', id ? { provider: id } : {}); toast('开始签到…'); return; }
+    if (act === 'checkin') {
+      var checkAccount = acct(key);
+      if (checkAccount && checkAccount.doneToday) { toast('今日已签到，无需重复签到'); return; }
+      api('checkin', { key: key }); toast('开始签到…'); return;
+    }
     if (act === 'relogin') {
       var rk = key || el.getAttribute('data-key');
       if (rk) { api('relogin', { key: rk }); toast('已打开登录页，请完成登录'); }
@@ -1762,7 +1561,7 @@
       return;
     }
     if (act === 'prov') { go({ k: 'module', id: id }); return; }
-    if (act === 'acct') { bills = null; go({ k: 'account', key: key }); api('bills', { key: key }); return; }
+    if (act === 'acct') { bills = null; go({ k: 'account', key: key }); requestBills(key); return; }
     if (act === 'expiry') { go({ k: 'expiry' }); return; }
     if (act === 'rules') { hideSheet(); go({ k: 'rules' }); return; }
     if (act === 'loginPage') { go({ k: 'login', pid: id }); return; }
@@ -1813,14 +1612,19 @@
     }
     if (act === 'pullCookie') { toast('正在读取当前登录态…'); api('pullCookie', { provider: id }); return; }
     if (act === 'bad') {
-      var b = badAccounts();
-      if (b.length) { bills = null; go({ k: 'account', key: b[0].key }); api('bills', { key: b[0].key }); }
+      var b = [], allBad = badAccounts();
+      for (var bi = 0; bi < allBad.length; bi++) if (allBad[bi].manualBad) b.push(allBad[bi]);
+      if (b.length) { bills = null; go({ k: 'account', key: b[0].key }); requestBills(b[0].key); }
       return;
     }
     if (act === 'auto') { api('setAuto', { on: !state.auto }); return; }
     if (act === 'pause') { api('pause', { key: key }); return; }
-    if (act === 'markBad') { api('markBad', { key: key, bad: true }); return; }
-    if (act === 'reBills') { api('bills', { key: key }); return; }
+    if (act === 'markBad') {
+      var marked = acct(key);
+      api('markBad', { key: key, bad: !(marked && marked.manualBad) });
+      return;
+    }
+    if (act === 'reBills') { requestBills(key, true); return; }
     if (act === 'clearHistory') { api('clearHistory', { key: key }); toast('已清空该账号签到历史'); return; }
     if (act === 'del') { askDelete(key); return; }
     if (act === 'delOk') { hideSheet(); api('delete', { key: key }); if (view.k === 'account') view = stack.pop() || { k: 'root' }; render(); return; }
@@ -1868,9 +1672,45 @@
       '<button class="btn btn-ghost grow" data-act="dismiss">取消</button>' +
       '<button class="btn btn-danger grow" data-act="delOk" data-key="' + esc(key) + '">删除</button></div>');
   }
-  function showSheet(html) { $('#sheet').innerHTML = html; $('#sheetMask').className = 'mask show'; }
-  function hideSheet() { $('#sheetMask').className = 'mask'; }
+  var sheetReturnFocus = null;
+  function showSheet(html) {
+    if (!$('#sheetMask').className.match(/show/)) sheetReturnFocus = document.activeElement;
+    $('#sheet').innerHTML = html;
+    var mask = $('#sheetMask');
+    mask.className = 'mask show';
+    mask.setAttribute('aria-hidden', 'false');
+    var first = mask.querySelector('button:not([disabled]),input,textarea,[tabindex="0"]');
+    if (first) { try { first.focus(); } catch (e) { } }
+  }
+  function hideSheet() {
+    var mask = $('#sheetMask');
+    mask.className = 'mask';
+    mask.setAttribute('aria-hidden', 'true');
+    if (sheetReturnFocus && sheetReturnFocus.focus) {
+      try { sheetReturnFocus.focus(); } catch (e) { }
+    }
+    sheetReturnFocus = null;
+  }
   document.addEventListener('click', function (e) { if (e.target && e.target.id === 'sheetMask') hideSheet(); });
+  document.addEventListener('keydown', function (e) {
+    var mask = $('#sheetMask'), open = mask && mask.className.indexOf('show') >= 0;
+    if (e.key === 'Escape') {
+      if (open) { e.preventDefault(); hideSheet(); return; }
+      if (view.k !== 'root') { e.preventDefault(); window.XHXUI.onBack(); return; }
+    }
+    if (open && e.key === 'Tab') {
+      var items = mask.querySelectorAll('button:not([disabled]),input,textarea,[tabindex="0"]');
+      if (!items.length) { e.preventDefault(); $('#sheet').focus(); return; }
+      var first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      return;
+    }
+    if ((e.key === 'Enter' || e.key === ' ') && !open) {
+      var tap = e.target && e.target.closest ? e.target.closest('.tap') : null;
+      if (tap) { e.preventDefault(); tap.click(); }
+    }
+  });
 
   /* ---------------- 跟手分页（微信式悬停） ---------------- */
   function beginDrag(x, y) {

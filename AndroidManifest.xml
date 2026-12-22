@@ -15,6 +15,7 @@
         <!-- applicationId 已更换，dex 内类名仍保留原命名空间。 -->
         <activity
             android:name="com.codearts.xhx.MainActivity"
+            android:launchMode="singleTask"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

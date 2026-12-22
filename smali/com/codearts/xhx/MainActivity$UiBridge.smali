@@ -189,6 +189,14 @@
 
     if-eqz v1, :cond_94
 
+    const-string v1, "provider"
+
+    const-string v2, ""
+
+    invoke-virtual {v0, v1, v2}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
     iget-object p1, p0, Lcom/codearts/xhx/MainActivity$UiBridge;->this$0:Lcom/codearts/xhx/MainActivity;
 
     # getter for: Lcom/codearts/xhx/MainActivity;->ui:Landroid/os/Handler;
@@ -198,7 +206,7 @@
 
     new-instance p2, Lcom/codearts/xhx/MainActivity$UiBridge$4;
 
-    invoke-direct {p2, p0}, Lcom/codearts/xhx/MainActivity$UiBridge$4;-><init>(Lcom/codearts/xhx/MainActivity$UiBridge;)V
+    invoke-direct {p2, p0, v1}, Lcom/codearts/xhx/MainActivity$UiBridge$4;-><init>(Lcom/codearts/xhx/MainActivity$UiBridge;Ljava/lang/String;)V
 
     invoke-virtual {p1, p2}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
 
