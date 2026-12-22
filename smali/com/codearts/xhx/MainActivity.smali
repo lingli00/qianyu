@@ -7406,7 +7406,7 @@
 .end method
 
 .method private dispatchCurrent(I)V
-    .registers 8
+    .registers 12
 
     .line 3361
     invoke-direct {p0, p1}, Lcom/codearts/xhx/MainActivity;->validRun(I)Z
@@ -7486,7 +7486,7 @@
 
     const-string v4, "\u4eca\u65e5\u5df2\u7b7e\u5230\uff0c\u65e0\u9700\u91cd\u590d\u9886\u53d6"
 
-    invoke-direct/range {p0 .. p4}, Lcom/codearts/xhx/MainActivity;->completeCurrent(ILjava/lang/String;IILjava/lang/String;)V
+    invoke-direct/range {p0 .. p5}, Lcom/codearts/xhx/MainActivity;->completeCurrent(ILjava/lang/String;IILjava/lang/String;)V
 
     return-void
 

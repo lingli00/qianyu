@@ -65,7 +65,7 @@ export QY_KEY_PASS='...'
 - `node --check assets/www/app.js`
 - `python3 tests/static_checks.py`
 - smali 可重新汇编，APK v2/v3 签名验证通过
-- `aapt2 dump badging` 显示 `com.qianyu.sign` / `0.1.10` / `10111`
+- `aapt2 dump badging` 显示 `com.qianyu.sign` / `0.1.10` / `10112`
 - 模块隐藏持久化、全部隐藏空态、恢复全部显示、新模块入口正常
 - 首页、统计、日志、账号详情和长账单无横向溢出或大片空白
 - 旧版备份可导入，废弃模块账号被跳过

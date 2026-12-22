@@ -27,7 +27,7 @@ assert 'motionReduced' in js and 'balance-value' in js and 'sheetReturnFocus' in
 assert '<title>签屿 · 多平台签到助手</title>' in html
 assert 'app.js?v=20261222a' in html and 'app.css?v=20261222a' in html
 assert "APP_PACKAGE = 'com.qianyu.sign'" in build
-assert "APP_VERSION = '0.1.10'" in build and 'APP_VERSION_CODE = 10111' in build
+assert "APP_VERSION = '0.1.10'" in build and 'APP_VERSION_CODE = 10112' in build
 assert 'qianyu-assistant' in main
 assert 'package="com.qianyu.sign"' in manifest
 assert 'android:name="com.codearts.xhx.MainActivity"' in manifest
@@ -38,6 +38,8 @@ assert (ROOT / 'res/mipmap/ic_launcher.png').is_file()
 assert 'runProvider' in main and 'startModule' in main and 'identityHashCode' not in main
 assert 'const-string v3, "success|"' in main and 'const-string v12, "key"' in main
 assert 'if-eqz p2, :cond_89' in main
+assert '.method private dispatchCurrent(I)V\n    .registers 12' in main
+assert 'invoke-direct/range {p0 .. p5}' in main
 assert '<init>(Lcom/codearts/xhx/MainActivity$UiBridge;Ljava/lang/String;)V' in bridge4
 assert not list(ROOT.rglob('*.keystore')) and not list(ROOT.rglob('*.jks'))
 

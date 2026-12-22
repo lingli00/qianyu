@@ -1,5 +1,9 @@
 # 更新记录
 
+## 0.1.10 hotfix（versionCode 10112）
+
+- 修复 `dispatchCurrent` 提前完成分支调用 `completeCurrent` 时 range 少一个寄存器参数，导致自动签到启动闪退的问题。
+
 ## 0.1.10（versionCode 10111）
 
 - 修复单账号、自动签到和实际派发前的完成标记检查，避免重复领取；MainActivity 改为单实例。
