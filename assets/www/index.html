@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>签屿 · 多平台签到助手</title>
+<meta name="theme-color" content="#eef4ff">
+<link rel="stylesheet" href="app.css?v=20261222a">
+</head>
+<body>
+<div id="bg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+
+<div id="app">
+  <header id="head">
+    <div class="titles">
+      <h1 id="title">签到</h1>
+      <p id="subtitle">正在加载…</p>
+    </div>
+    <button id="topAction" class="topact" data-act="action" hidden></button>
+  </header>
+
+  <main id="main">
+    <div id="pager">
+      <section class="page" id="pgHome"></section>
+      <section class="page" id="pgStats"></section>
+      <section class="page" id="pgLogs"></section>
+    </div>
+    <div id="detail" hidden></div>
+  </main>
+</div>
+
+<nav id="tabs" aria-label="主导航">
+  <span class="pill" id="pill" aria-hidden="true"></span>
+  <button class="tab" data-tab="home" aria-selected="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.2l2.6 2.6L16.2 9"/></svg>
+    <span>签到</span>
+  </button>
+  <button class="tab" data-tab="stats" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="12" width="4" height="8" rx="1.6"/><rect x="10" y="7" width="4" height="13" rx="1.6"/><rect x="16" y="4" width="4" height="16" rx="1.6"/></svg>
+    <span>统计</span>
+  </button>
+  <button class="tab" data-tab="logs" aria-selected="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    <span>日志</span>
+  </button>
+</nav>
+
+<div id="sheetMask" class="mask"><div id="sheet" class="sheet"></div></div>
+<div id="toast"></div>
+<div id="errbar"></div>
+
+<script src="app.js?v=20261222a"></script>
+</body>
+</html>

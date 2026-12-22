@@ -1,0 +1,17 @@
+out/
+*.apk
+*.apks
+*.idsig
+*.keystore
+*.jks
+*.pem
+*.env
+.env
+local.properties
+base/
+__pycache__/
+*.pyc
+*.bak
+.DS_Store
+.idea/
+.gradle/
