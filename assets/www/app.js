@@ -33,9 +33,13 @@
     minimax: {
       id: 'minimax', name: 'MiniMax Code', group: 'MiniMax', color: '#F43F5E', badge: 'M', login: 'device',
       caps: '设备码登录（OAuth）· 每日签到 · 签到记录'
+    },
+    qoder: {
+      id: 'qoder', name: '码道 Qoder', group: '阿里', color: '#7C3AED', badge: '码', login: 'web',
+      caps: '网页登录（Cookie）· 每日签到 · 积分/到期读取'
     }
   };
-  var MODULE_ORDER = ['xhx', 'workbuddy', 'trae-cn', 'zhipu', 'minimax', 'teleagent'];
+  var MODULE_ORDER = ['xhx', 'workbuddy', 'trae-cn', 'zhipu', 'minimax', 'teleagent', 'qoder'];
   var PLANNED = [];
 
   /* ---------------- 补登录提示条文案（改这里即可换说法） ---------------- */

@@ -24448,6 +24448,21 @@
 .method private startLogin(Ljava/lang/String;)V
     .registers 3
 
+    const-string v0, "qoder"
+
+    invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v0
+
+    if-eqz v0, :qoder_not
+
+    const-string v0, "https://qoder.com/"
+
+    invoke-direct {p0, v0, p1}, Lcom/codearts/xhx/MainActivity;->startLoginAt(Ljava/lang/String;Ljava/lang/String;)V
+
+    return-void
+
+    :qoder_not
     .line 2239
     const-string v0, "workbuddy"
 
@@ -27363,6 +27378,13 @@
 
     move-result-object p1
 
+    invoke-static {p1}, Lcom/codearts/xhx/QoderProvider;->init(Landroid/content/SharedPreferences;)V
+
+    .line 163
+    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
+
+    move-result-object p1
+
     nop
 
     nop
@@ -27931,6 +27953,38 @@
     new-instance v1, Lcom/codearts/xhx/MainActivity$13;
 
     invoke-direct {v1, p0}, Lcom/codearts/xhx/MainActivity$13;-><init>(Lcom/codearts/xhx/MainActivity;)V
+
+    invoke-static {p1, v1}, Lcom/codearts/xhx/SignProviders;->bindExecutor(Ljava/lang/String;Lcom/codearts/xhx/SignProviders$Executor;)Z
+
+    .line 308
+    const-string p1, "qoder"
+
+    invoke-static {p1}, Lcom/codearts/xhx/SignProviders;->isRegistered(Ljava/lang/String;)Z
+
+    move-result v1
+
+    if-nez v1, :cond_qoder_reg
+
+    new-instance v3, Lcom/codearts/xhx/SignProviders$Provider;
+
+    const-string v7, "\u7f51\u9875\u767b\u5f55"
+
+    const/4 v8, 0x0
+
+    const-string v4, "qoder"
+
+    const-string v5, "\u7801\u9053 Qoder"
+
+    const-string v6, "https://qoder.com/"
+
+    invoke-direct/range {v3 .. v8}, Lcom/codearts/xhx/SignProviders$Provider;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/codearts/xhx/SignProviders$Executor;)V
+
+    invoke-static {v3}, Lcom/codearts/xhx/SignProviders;->register(Lcom/codearts/xhx/SignProviders$Provider;)V
+
+    :cond_qoder_reg
+    new-instance v1, Lcom/codearts/xhx/MainActivity$QoderExec;
+
+    invoke-direct {v1}, Lcom/codearts/xhx/MainActivity$QoderExec;-><init>()V
 
     invoke-static {p1, v1}, Lcom/codearts/xhx/SignProviders;->bindExecutor(Ljava/lang/String;Lcom/codearts/xhx/SignProviders$Executor;)Z
 

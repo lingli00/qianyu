@@ -14,7 +14,7 @@ bridge4 = (ROOT / 'smali/com/codearts/xhx/MainActivity$UiBridge$4.smali').read_t
 order = re.search(r"var MODULE_ORDER = \[(.*?)\];", js)
 assert order, 'MODULE_ORDER missing'
 modules = re.findall(r"'([^']+)'", order.group(1))
-assert modules == ['xhx', 'workbuddy', 'trae-cn', 'zhipu', 'minimax', 'teleagent'], modules
+assert modules == ['xhx', 'workbuddy', 'trae-cn', 'zhipu', 'minimax', 'teleagent', 'qoder'], modules
 assert "id: 'dumate'" not in js and '百度搭子' not in js
 assert 'desktopLoginCard' not in js and 'desktopPick' not in js
 for name in ('moduleManagerSheet', 'moduleVisible', 'moduleToggle', 'moduleShowAll'):
@@ -27,7 +27,7 @@ assert 'motionReduced' in js and 'balance-value' in js and 'sheetReturnFocus' in
 assert '<title>签屿 · 多平台签到助手</title>' in html
 assert 'app.js?v=20261222a' in html and 'app.css?v=20261222a' in html
 assert "APP_PACKAGE = 'com.qianyu.sign'" in build
-assert "APP_VERSION = '0.1.10'" in build and 'APP_VERSION_CODE = 10124' in build
+assert "APP_VERSION = '0.1.10'" in build and 'APP_VERSION_CODE = 10125' in build
 assert 'qianyu-assistant' in main
 assert 'package="com.qianyu.sign"' in manifest
 assert 'android:name="com.codearts.xhx.MainActivity"' in manifest
