@@ -32,8 +32,8 @@ python3 tests/dex_verify_scan.py out/classes.dex
   -I "$ANDROID_JAR" \
   --manifest AndroidManifest.xml \
   --min-sdk-version 24 \
-  --target-sdk-version 36 \
-  --version-code 10123 \
+  --target-sdk-version 34 \
+  --version-code 10124 \
   --version-name "$VERSION" \
   -o out/resource-template.apk \
   out/compiled-res.zip

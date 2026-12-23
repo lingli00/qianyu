@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 APP_PACKAGE = 'com.qianyu.sign'
 APP_LABEL = '签屿'
 APP_VERSION = '0.1.10'
-APP_VERSION_CODE = 10123
+APP_VERSION_CODE = 10124
 
 BASE_APK = Path(os.environ.get('QY_BASE_APK', '/sdcard/Download/ob/original-base.apk'))
 RESOURCE_TEMPLATE = ROOT / 'out/resource-template.apk'
