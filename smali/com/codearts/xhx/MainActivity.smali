@@ -24267,7 +24267,7 @@
 
     .line 3254
     :cond_156
-    const-string p1, "\u6ca1\u6709\u5f85\u7b7e\u5230\u8d26\u53f7\uff08\u5df2\u7b7e\u6216\u5df2\u6682\u505c\uff09"
+    const-string p1, "\u8d26\u53f7\u72b6\u6001\u6b63\u5728\u5237\u65b0\uff0c\u8bf7\u7a0d\u540e\u518d\u8bd5"
 
     invoke-direct {p0, p1}, Lcom/codearts/xhx/MainActivity;->L(Ljava/lang/String;)V
 
@@ -28153,6 +28153,9 @@
     :goto_2ea
     invoke-direct {p0, v2}, Lcom/codearts/xhx/MainActivity;->loadStats(Z)V
 
+    # 跨天时立刻刷新完成态（避免停留在昨天的“已签”）
+    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->refreshDay()V
+
     # 从文件管理器「用签屿打开」备份 JSON 时直接导入
     invoke-static {p0}, Lcom/codearts/xhx/QyImport;->maybeImport(Lcom/codearts/xhx/MainActivity;)V
 
@@ -28278,10 +28281,10 @@
 .method protected onResume()V
     .registers 1
 
-    .line 4032
     invoke-super {p0}, Landroid/app/Activity;->onResume()V
 
-    .line 4033
+    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->refreshDay()V
+
     invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->pushState()V
 
     .line 4034
@@ -28388,4 +28391,59 @@
     move-result v0
 
     return v0
+.end method
+
+.method private refreshDay()V
+    .registers 4
+
+    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->today()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
+
+    move-result-object v1
+
+    const-string v2, "ui_day"
+
+    const-string v3, ""
+
+    invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+
+    move-result v1
+
+    if-nez v1, :done
+
+    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
+
+    move-result-object v1
+
+    invoke-interface {v1}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v1
+
+    invoke-interface {v1, v2, v0}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
+
+    move-result-object v0
+
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
+
+    # 新的一天：先重算账号完成态，再刷新界面
+    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->pushState()V
+
+    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->probeAll()V
+
+    # 开了自动签到就立刻跑一轮，不需要用户手动点
+    iget-boolean v2, p0, Lcom/codearts/xhx/MainActivity;->autoOn:Z
+
+    if-eqz v2, :done
+
+    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->autoCheckIn()V
+
+    :done
+    return-void
 .end method

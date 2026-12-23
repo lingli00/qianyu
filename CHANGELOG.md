@@ -1,5 +1,12 @@
 # 更新记录
 
+## 0.1.10 hotfix7（versionCode 10126）
+
+- 跨天自动刷新：新增 `refreshDay()`，onCreate 与每次 onResume 比较 `ui_day`，换日立刻重算完成态、推送界面并重新探活，不再等约 4 秒。
+- 换日且开启自动签到时立刻补跑一轮，无需手动点「补签」。
+- 空队列提示改为「账号状态正在刷新，请稍后再试」，不再误报“已签/已暂停”。
+- 恢复码道 Qoder 模块（注册、登录入口、模块卡）。
+
 ## 0.1.10 hotfix6（versionCode 10121）
 
 - 修复返回键失效：重建清单时丢了 `enableOnBackInvokedCallback="false"`，Android 15/16 改用预测返回直接结束 Activity；已恢复，返回按页面层级逐级退出。
