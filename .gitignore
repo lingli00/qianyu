@@ -1,17 +1,17 @@
+# 构建产物
 out/
 *.apk
-*.apks
 *.idsig
+*.dex
+*.zip
+
+# 签名与本地凭据（绝不入库）
 *.keystore
 *.jks
+*.p12
 *.pem
-*.env
-.env
-local.properties
-base/
-__pycache__/
-*.pyc
-*.bak
-.DS_Store
-.idea/
-.gradle/
+*.key
+
+# 账号备份与本地数据
+*账号备份*
+*backup*.json

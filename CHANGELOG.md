@@ -1,5 +1,28 @@
 # 更新记录
 
+## 0.1.10 hotfix6（versionCode 10121）
+
+- 修复返回键失效：重建清单时丢了 `enableOnBackInvokedCallback="false"`，Android 15/16 改用预测返回直接结束 Activity；已恢复，返回按页面层级逐级退出。
+- 管理与「模块」合并为一行：同一行内「隐藏/显示」+「启用/停用」，不再上下两段。
+
+## 0.1.10 hotfix5（versionCode 10120）
+
+- 「管理」重构：模块展示 / 模块停用 / 应用（诊断、开源地址、版本）三段。
+- 新增诊断日志开关，默认关闭；关闭时不再安装崩溃处理、不写文件、不写剪贴板。
+- 新增模块停用：停用后不参与签到、不计入统计与到期合计、不产生任何提示；管理页与首页都有明确状态。
+- 预留开源项目地址入口（复制链接）。
+
+## 0.1.10 hotfix4（versionCode 10119）
+
+- 修复导入崩溃：`importBackup` 改为 public 后，类内调用仍是 `invoke-direct`，运行期抛 IncompatibleClassChangeError。
+- 新增 `tests/smali_invoke_checks.py`：校验 invoke-direct/virtual/static 与目标访问标志一致，已接入构建。
+- 导入完成后主动刷新界面；新增「用签屿打开备份 JSON」入口（ACTION_VIEW / ACTION_SEND）。
+
+## 0.1.10 hotfix3（versionCode 10117）
+
+- 修复 10116 的 VerifyError：`probeOneSyncCore` 里把账号键寄存器 `v0` 覆盖成 `Editor`，合并点之后仍按 String 使用被 ART 拒绝；现改为只读 `v0`。
+- 诊断版附带启动标记与崩溃落盘（MediaStore 写入 Download）。
+
 ## 0.1.10 hotfix2（versionCode 10113）
 
 - 修复 10112 在 `dispatchCurrent` 里 `range` 越界（声明 12 个寄存器却编码 v12–v15），类加载即 VerifyError、打开闪退的问题。

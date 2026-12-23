@@ -320,12 +320,57 @@
   }
   function totalPoints() {
     var t = 0, l = accounts();
-    for (var i = 0; i < l.length; i++) if (l[i].balance > 0) t += l[i].balance;
+    for (var i = 0; i < l.length; i++) if (l[i].balance > 0 && !isOff(l[i].provider)) t += l[i].balance;
     return t;
+  }
+  /* ---------------- 模块停用 / 诊断开关 ----------------
+     停用 = 不参与签到、不计入统计、不产生任何提示（不是隐藏入口）。 */
+  var MODOFF_KEY = 'ikwdgz_modoff_v1';
+  var DIAG_KEY = 'ikwdgz_diag_v1';
+  var OS_URL = 'https://github.com/lingli00/qianyu';
+  function offModules() {
+    try { return JSON.parse(localStorage.getItem(MODOFF_KEY) || '[]') || []; } catch (e) { return []; }
+  }
+  function isOff(id) { return offModules().indexOf(id) >= 0; }
+  function anyOff() { return offModules().length > 0; }
+  function syncFlags() {
+    var l = offModules(), padded = '|';
+    for (var i = 0; i < l.length; i++) padded += l[i] + '|';
+    var d = false;
+    try { d = localStorage.getItem(DIAG_KEY) === '1'; } catch (e) { }
+    api('flags', { diag: d, modoff: padded });
+  }
+  function setModuleOff(id, off) {
+    var l = offModules(), i = l.indexOf(id);
+    if (off && i < 0) l.push(id);
+    if (!off && i >= 0) l.splice(i, 1);
+    try { localStorage.setItem(MODOFF_KEY, JSON.stringify(l)); } catch (e) { }
+    syncFlags();
+  }
+  function setDiag(on) {
+    try { localStorage.setItem(DIAG_KEY, on ? '1' : '0'); } catch (e) { }
+    syncFlags();
+  }
+  function diagEnabled() { try { return localStorage.getItem(DIAG_KEY) === '1'; } catch (e) { return false; } }
+  /* 统计口径：停用模块的账号与临期积分都要扣掉 */
+  function effectiveTotals() {
+    var t = (stats && stats.totals) ? stats.totals : { expiry24h: 0, expiry3d: 0, expiry7d: 0 };
+    if (!anyOff()) return t;
+    var out = { expiry24h: 0, expiry3d: 0, expiry7d: 0 };
+    var items = (stats && stats.expiryItems) || [];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i], a = acct(it.account) || {};
+      if (isOff(a.provider || (it.providerId || ''))) continue;
+      var d = daysOf(it.expireAt);
+      if (d <= 7) out.expiry7d += Number(it.points) || 0;
+      if (d <= 3) out.expiry3d += Number(it.points) || 0;
+      if (d <= 1) out.expiry24h += Number(it.points) || 0;
+    }
+    return out;
   }
   function doneCount() {
     var d = 0, l = accounts();
-    for (var i = 0; i < l.length; i++) if (l[i].doneToday) d++;
+    for (var i = 0; i < l.length; i++) if (l[i].doneToday && !isOff(l[i].provider)) d++;
     return d;
   }
   function badAccounts() {
@@ -626,7 +671,7 @@
   }
   function pendingCount() {
     var n = 0, l = accounts();
-    for (var i = 0; i < l.length; i++) if (!l[i].doneToday && !l[i].paused) n++;
+    for (var i = 0; i < l.length; i++) if (!l[i].doneToday && !l[i].paused && !isOff(l[i].provider)) n++;
     return n;
   }
 
@@ -648,7 +693,10 @@
   }
   function usedModules() {
     var c = 0;
-    for (var i = 0; i < MODULE_ORDER.length; i++) if (providerAccounts(MODULE_ORDER[i]).length) c++;
+    for (var i = 0; i < MODULE_ORDER.length; i++) {
+      var id = MODULE_ORDER[i];
+      if (!isOff(id) && providerAccounts(id).length) c++;
+    }
     return c;
   }
   function moduleChip(st) {
@@ -658,8 +706,17 @@
     return '<span class="chip accent">进入 ›</span>';
   }
   function moduleCard(id) {
-    var m = MODULES[id], st = moduleStats(id);
+    var m = MODULES[id], st = moduleStats(id), off = isOff(id);
     var pct = st.n ? Math.round(st.done / st.n * 100) : 0;
+    if (off) {
+      return '<div class="card tap" data-act="prov" data-id="' + id + '" style="opacity:.62">' +
+        '<div class="row">' + modIcon(id) +
+        '<div class="col grow"><b style="font-size:15px">' + esc(m.name) + '</b>' +
+        '<span class="mini dim">' + esc(m.group) + ' · 已停用' + (st.n ? ' · ' + st.n + ' 个账号已冻结' : '') + '</span></div>' +
+        '<span class="pt"><span class="mini dim">已停用</span></span></div>' +
+        '<div class="row between" style="margin-top:8px"><span class="mini dim">不计统计 · 不签到 · 不提醒</span>' +
+        '<span class="chip plain">已停用</span></div></div>';
+    }
     return '<div class="card tap" data-act="prov" data-id="' + id + '">' +
       '<div class="row">' + modIcon(id) +
       '<div class="col grow"><b style="font-size:15px">' + esc(m.name) + '</b>' +
@@ -703,19 +760,38 @@
   }
   function moduleManagerSheet() {
     var h = '<div class="grab"></div><div class="row between"><div class="col grow">' +
-      '<b style="font-size:17px">模块展示</b>' +
-      '<span class="mini dim">只隐藏首页入口，账号、自动签到和统计不受影响</span></div>' +
+      '<b style="font-size:17px">管理</b>' +
+      '<span class="mini dim">展示只管入口；停用会真正退出签到与统计</span></div>' +
       '<button class="btn btn-ghost" data-act="sheetClose">完成</button></div>';
-    h += '<div class="mod-prefs">';
+
+    h += '<div class="sec" style="margin-top:14px"><h2>模块</h2><span class="mini dim">同一行管理显示与启用</span></div><div class="mod-prefs">';
     for (var i = 0; i < MODULE_ORDER.length; i++) {
-      var id = MODULE_ORDER[i], m = MODULES[id], on = moduleVisible(id), n = providerAccounts(id).length;
+      var id = MODULE_ORDER[i], m = MODULES[id];
+      var on = moduleVisible(id), off = isOff(id), n = providerAccounts(id).length;
+      var meta = (n ? n + ' 个账号' : '未添加账号') + ' · ' + esc(m.group);
+      if (off) meta += ' · 已停用';
+      else if (!on) meta += ' · 已隐藏';
       h += '<div class="mod-pref-row"><div class="row grow">' + modIcon(id, 'tiny') +
         '<div class="col grow"><b>' + esc(m.name) + '</b>' +
-        '<span class="mini dim">' + esc(m.group) + ' · ' + (n ? n + ' 个账号' : '未添加账号') + '</span></div></div>' +
-        '<button class="module-switch" data-act="moduleToggle" data-id="' + id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
-        '<span>' + (on ? '显示' : '隐藏') + '</span></button></div>';
+        '<span class="mini dim">' + meta + '</span></div></div>' +
+        '<button class="btn btn-ghost btn-mini" data-act="moduleToggle" data-id="' + id + '">' + (on ? '隐藏' : '显示') + '</button>' +
+        '<button class="module-switch" data-act="moduleOff" data-id="' + id + '" aria-pressed="' + (off ? 'true' : 'false') + '">' +
+        '<span>' + (off ? '已停用' : '启用中') + '</span></button></div>';
     }
-    h += '</div><div class="row" style="margin-top:12px;gap:8px">' +
+    h += '</div>';
+
+    h += '<div class="sec" style="margin-top:16px"><h2>应用</h2></div><div class="mod-prefs">' +
+      '<div class="mod-pref-row"><div class="col grow"><b>诊断日志</b>' +
+      '<span class="mini dim">默认关闭；开启后闪退会把堆栈写入 Download 与剪贴板</span></div>' +
+      '<button class="module-switch" data-act="diagToggle" aria-pressed="' + (diagEnabled() ? 'true' : 'false') + '">' +
+      '<span>' + (diagEnabled() ? '已开启' : '已关闭') + '</span></button></div>' +
+      '<div class="mod-pref-row"><div class="col grow"><b>开源项目</b>' +
+      '<span class="mini dim">' + esc(OS_URL) + '</span></div>' +
+      '<button class="btn btn-ghost" data-act="osurl">复制</button></div>' +
+      '<div class="mod-pref-row"><div class="col grow"><b>版本</b>' +
+      '<span class="mini dim">签屿 0.1.10 · 数据保存在本机</span></div></div></div>';
+
+    h += '<div class="row" style="margin-top:12px;gap:8px">' +
       '<button class="btn btn-ghost grow" data-act="moduleShowAll">全部显示</button>' +
       '<button class="btn btn-ghost grow" data-act="rules">新模块开发入口</button></div>';
     showSheet(h);
@@ -728,11 +804,12 @@
       '<div class="split"><div class="small">今日已签<b>' + doneCount() + ' / ' + accs.length + '</b></div>' +
       '<div class="small">有账号模块<b>' + usedModules() + '</b></div></div></div>';
 
-    if (stats && stats.totals && stats.totals.expiry7d > 0) {
+    var et = effectiveTotals();
+    if (et.expiry7d > 0) {
       h += '<div class="alert tap" data-act="expiry"><span class="ico">!</span>' +
-        '<div class="col grow"><b>' + stats.totals.expiry7d + ' 积分将在 7 天内到期</b>' +
-        '<span class="mini dim">24h ' + stats.totals.expiry24h + ' · 3天 ' + stats.totals.expiry3d +
-        ' · 7天 ' + stats.totals.expiry7d + '</span></div><span class="go">查看 ›</span></div>';
+        '<div class="col grow"><b>' + et.expiry7d + ' 积分将在 7 天内到期</b>' +
+        '<span class="mini dim">24h ' + et.expiry24h + ' · 3天 ' + et.expiry3d +
+        ' · 7天 ' + et.expiry7d + '</span></div><span class="go">查看 ›</span></div>';
     }
     /* 补登录提示条：紧贴在橙色临期卡下方；没有失效账号就完全不渲染（不留空位） */
     var expiredAccs = loginExpiredAccounts();
@@ -786,7 +863,7 @@
   }
 
   function renderStats(box, active) {
-    var t = stats && stats.totals ? stats.totals : { expiry24h: 0, expiry3d: 0, expiry7d: 0 };
+    var t = effectiveTotals();
     var s = state.summary || {};
     var earnToday = Number(s.todayEarn) || 0, spentToday = Number(s.spentToday) || 0;
     var h = '<div class="hero tap amber" data-act="expiry">' +
@@ -822,6 +899,7 @@
         var a = stats.accounts[i], ex = expiryOf(a.key);
         var local = acct(a.key) || {};
         var pid = a.providerId || local.provider || 'xhx';
+        if (isOff(pid)) continue;
         var mod = MODULES[pid] || { name: pid };
         var st = moduleStats(pid);
         var bal = (local.balance != null ? local.balance : a.balance);
@@ -892,14 +970,16 @@
     var m = MODULES[id] || { name: id, group: '', color: '#2f6bff', badge: '?', caps: '', login: 'phone' };
     var n = list.length, done = 0, pts = 0;
     for (var i = 0; i < n; i++) { if (list[i].doneToday) done++; if (list[i].balance > 0) pts += list[i].balance; }
-    var moduleAction = null, modulePending = 0;
+    var moduleAction = null, modulePending = 0, modOff = isOff(id);
     for (var pi = 0; pi < list.length; pi++) if (!list[pi].doneToday && !list[pi].paused) modulePending++;
-    if (n && !state.busy) {
+    if (modOff) {
+      moduleAction = { text: '已停用', disabled: true, ghost: true };
+    } else if (n && !state.busy) {
       moduleAction = !modulePending
         ? { text: done >= n ? '今日已签' : '无待签账号', disabled: true, ghost: true }
         : { text: '签到', act: 'checkinAll', id: id };
     }
-    setHead(m.name, m.group + ' · ' + n + ' 个账号', moduleAction);
+    setHead(m.name, m.group + ' · ' + n + ' 个账号' + (modOff ? ' · 已停用' : ''), moduleAction);
     var h = '<button class="back" data-act="back">‹ 全部模块</button>';
     h += '<div class="hero" style="background:linear-gradient(135deg,' + m.color + ',#3f6fe8)">' +
       '<div class="hero-top">' + modIcon(id, 'hero') +
@@ -909,7 +989,7 @@
       '<div class="small">账号<b>' + n + '</b></div></div></div>';
     h += '<div class="card"><span class="mini dim">本模块能力</span><div class="small" style="margin-top:5px;color:var(--ink-2)">' +
       esc(m.caps) + '</div></div>';
-    if (id === 'minimax' && moduleStats(id).bad) {
+    if (!modOff && id === 'minimax' && moduleStats(id).bad) {
       h += '<div class="alert tap" data-act="loginPage" data-id="minimax" style="background:linear-gradient(135deg,rgba(255,196,120,.5),rgba(255,229,196,.72))">' +
         '<span class="ico">!</span><div class="col grow"><b>MiniMax 登录态已失效</b>' +
         '<span class="mini dim">点此重新生成设备码并登录；本版已修复续期凭据丢失</span></div>' +
@@ -1516,7 +1596,12 @@
       else if (tab === 1) requestStats(false);
       return;
     }
-    if (act === 'checkinAll') { api('checkinAll', id ? { provider: id } : {}); toast('开始签到…'); return; }
+    if (act === 'checkinAll') {
+      if (id && isOff(id)) { toast('该模块已停用，先到管理里启用'); return; }
+      api('checkinAll', id ? { provider: id } : {});
+      toast('开始签到…');
+      return;
+    }
     if (act === 'checkin') {
       var checkAccount = acct(key);
       if (checkAccount && checkAccount.doneToday) { toast('今日已签到，无需重复签到'); return; }
@@ -1534,6 +1619,23 @@
       setModuleVisible(id, !moduleVisible(id));
       render();
       moduleManagerSheet();
+      return;
+    }
+    if (act === 'moduleOff') {
+      setModuleOff(id, !isOff(id));
+      render();
+      moduleManagerSheet();
+      return;
+    }
+    if (act === 'diagToggle') {
+      setDiag(!diagEnabled());
+      moduleManagerSheet();
+      toast(diagEnabled() ? '诊断已开启：下次启动生效' : '诊断已关闭');
+      return;
+    }
+    if (act === 'osurl') {
+      api('copy', { text: OS_URL });
+      toast('开源地址已复制');
       return;
     }
     if (act === 'moduleShowAll') {
@@ -1797,5 +1899,6 @@
   main = $('#main'); pager = $('#pager'); detail = $('#detail'); pill = $('#pill'); tabsEl = $('#tabs');
   measure();
   snapTo(0, false);
+  syncFlags();
   loadData(function () { render(); requestStatsEx(true, false); });
 })();

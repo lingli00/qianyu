@@ -62,11 +62,14 @@ assert.equal(await page.locator('text=百度搭子').count(), 0);
 assert.equal(await page.locator('#pgHome [data-act="rules"]').count(), 1);
 
 await openManager();
-assert.equal(await page.locator('.mod-pref-row').count(), 6);
+assert.equal(await page.locator('[data-act="moduleToggle"]').count(), 6);
+assert.equal(await page.locator('[data-act="moduleOff"]').count(), 6);
+assert.equal(await page.locator('[data-act="diagToggle"]').count(), 1);
+assert.equal(await page.locator('.mod-pref-row').count(), 9);
 await page.waitForTimeout(350);
 await page.screenshot({ path: path.join(root, 'out/ui-modules.png') });
-await page.locator('.module-switch[data-id="teleagent"]').click();
-await page.locator('.module-switch[data-id="xhx"]').click();
+await page.locator('[data-act="moduleToggle"][data-id="teleagent"]').click();
+await page.locator('[data-act="moduleToggle"][data-id="xhx"]').click();
 await closeManager();
 assert.equal((await visibleCards()).length, 4);
 const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('qianyu_module_visibility_v1')));
@@ -83,7 +86,7 @@ await closeManager();
 assert.equal((await visibleCards()).length, 6);
 
 await openManager();
-for (const id of providers) await page.locator(`.module-switch[data-id="${id}"]`).click();
+for (const id of providers) await page.locator(`[data-act="moduleToggle"][data-id="${id}"]`).click();
 await closeManager();
 assert.equal((await visibleCards()).length, 0);
 assert.match(await page.locator('#pgHome').innerText(), /首页模块已全部隐藏/);

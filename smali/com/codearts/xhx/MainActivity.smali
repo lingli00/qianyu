@@ -9870,7 +9870,7 @@
     return-object v0
 .end method
 
-.method private importBackup(Ljava/lang/String;)V
+.method public importBackup(Ljava/lang/String;)V
     .registers 19
 
     .line 3959
@@ -10265,6 +10265,8 @@
 
     .line 3992
     :goto_140
+    invoke-direct {v1}, Lcom/codearts/xhx/MainActivity;->pushState()V
+
     return-void
 .end method
 
@@ -18736,6 +18738,7 @@
 
     invoke-interface {v3}, Landroid/content/SharedPreferences$Editor;->apply()V
 
+    # 只读 v0（后续仍按 String 使用），临时量全部走 v3..v5
     const-string v3, "claimed"
 
     invoke-virtual {v3, v12}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -18778,19 +18781,19 @@
 
     invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
 
-    move-result-object v0
+    move-result-object v4
 
-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 
-    move-result-object v0
+    move-result-object v4
 
-    const/4 v4, 0x1
+    const/4 v5, 0x1
 
-    invoke-interface {v3, v0, v4}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+    invoke-interface {v3, v4, v5}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
 
-    move-result-object v0
+    move-result-object v3
 
-    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
+    invoke-interface {v3}, Landroid/content/SharedPreferences$Editor;->apply()V
 
     :xhx_claimed_done
     .line 3209
@@ -23963,6 +23966,16 @@
     goto/16 :goto_33
 
     :provider_filter_done
+    # 模块被停用时完全不参与签到（不是隐藏）
+    invoke-direct {p0, v6}, Lcom/codearts/xhx/MainActivity;->isOff([Ljava/lang/String;)Z
+
+    move-result v8
+
+    if-nez v8, :provider_off_skip
+
+    goto/16 :goto_33
+
+    :provider_off_skip
     .line 3239
     invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
 
@@ -27199,7 +27212,7 @@
 
     .line 4015
     :cond_4c
-    invoke-direct {p0, p1}, Lcom/codearts/xhx/MainActivity;->importBackup(Ljava/lang/String;)V
+    invoke-virtual {p0, p1}, Lcom/codearts/xhx/MainActivity;->importBackup(Ljava/lang/String;)V
 
     goto :goto_51
 
@@ -27273,6 +27286,18 @@
 
     .line 4028
     :goto_1d
+    return-void
+.end method
+
+.method protected onNewIntent(Landroid/content/Intent;)V
+    .registers 2
+
+    invoke-super {p0, p1}, Landroid/app/Activity;->onNewIntent(Landroid/content/Intent;)V
+
+    invoke-virtual {p0, p1}, Landroid/app/Activity;->setIntent(Landroid/content/Intent;)V
+
+    invoke-static {p0}, Lcom/codearts/xhx/QyImport;->maybeImport(Lcom/codearts/xhx/MainActivity;)V
+
     return-void
 .end method
 
@@ -28074,6 +28099,12 @@
     :goto_2ea
     invoke-direct {p0, v2}, Lcom/codearts/xhx/MainActivity;->loadStats(Z)V
 
+    # 从文件管理器「用签屿打开」备份 JSON 时直接导入
+    invoke-static {p0}, Lcom/codearts/xhx/QyImport;->maybeImport(Lcom/codearts/xhx/MainActivity;)V
+
+    # Android 15/16 默认预测返回会绕过 onBackPressed，这里显式接管
+    invoke-static {p0}, Lcom/codearts/xhx/QyBackCompat;->install(Lcom/codearts/xhx/MainActivity;)V
+
     .line 351
     return-void
 .end method
@@ -28236,4 +28267,74 @@
 
     .line 3643
     return-void
+.end method
+
+.method private isOff([Ljava/lang/String;)Z
+    .registers 6
+
+    invoke-direct {p0, p1}, Lcom/codearts/xhx/MainActivity;->providerOf([Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
+
+    move-result-object v1
+
+    const-string v2, "modoff"
+
+    const-string v3, ""
+
+    invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+
+    move-result-object v1
+
+    new-instance v2, Ljava/lang/StringBuilder;
+
+    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
+
+    const-string v3, "|"
+
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v2
+
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    invoke-virtual {v1, v0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+
+    move-result v0
+
+    return v0
+.end method
+
+.method private static diagOn(Landroid/content/Context;)Z
+    .registers 3
+
+    const-string v0, "qy_probe"
+
+    const/4 v1, 0x0
+
+    invoke-virtual {p0, v0, v1}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
+
+    move-result-object v0
+
+    const-string v1, "diag_on"
+
+    const/4 v2, 0x0
+
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+
+    move-result v0
+
+    return v0
 .end method
