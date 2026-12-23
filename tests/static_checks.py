@@ -27,7 +27,7 @@ assert 'motionReduced' in js and 'balance-value' in js and 'sheetReturnFocus' in
 assert '<title>签屿 · 多平台签到助手</title>' in html
 assert 'app.js?v=20261222a' in html and 'app.css?v=20261222a' in html
 assert "APP_PACKAGE = 'com.qianyu.sign'" in build
-assert "APP_VERSION = '0.1.10'" in build and 'APP_VERSION_CODE = 10122' in build
+assert "APP_VERSION = '0.1.10'" in build and 'APP_VERSION_CODE = 10123' in build
 assert 'qianyu-assistant' in main
 assert 'package="com.qianyu.sign"' in manifest
 assert 'android:name="com.codearts.xhx.MainActivity"' in manifest

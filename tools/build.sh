@@ -33,7 +33,7 @@ python3 tests/dex_verify_scan.py out/classes.dex
   --manifest AndroidManifest.xml \
   --min-sdk-version 24 \
   --target-sdk-version 36 \
-  --version-code 10122 \
+  --version-code 10123 \
   --version-name "$VERSION" \
   -o out/resource-template.apk \
   out/compiled-res.zip

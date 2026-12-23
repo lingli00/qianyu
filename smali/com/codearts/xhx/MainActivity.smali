@@ -28103,7 +28103,7 @@
     invoke-static {p0}, Lcom/codearts/xhx/QyImport;->maybeImport(Lcom/codearts/xhx/MainActivity;)V
 
     # Android 15/16 默认预测返回会绕过 onBackPressed，这里显式接管
-    invoke-static {p0}, Lcom/codearts/xhx/QyBackCompat;->install(Lcom/codearts/xhx/MainActivity;)V
+    invoke-static {p0}, Lcom/codearts/xhx/QyBackInstall;->install(Landroid/app/Activity;)V
 
     .line 351
     return-void
