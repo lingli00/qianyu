@@ -13,6 +13,7 @@
 - `classes.dex` 中已无 `ZhipuProvider`、`TeleAgentProvider`、`chatglm.cn`、`teleai.com.cn`。
 - `NODE_PATH=/root/tools/pw/node_modules node tests/ui-smoke.mjs`：通过。
 - `NODE_PATH=/root/tools/pw/node_modules node tests/ui-advanced.mjs`：通过。
+- `NODE_PATH=/root/tools/pw/node_modules node tests/ui-dumate.mjs`：通过（百度搭子模块卡、图标、16620 积分、账号行和今日已签状态）。
 - 使用本机百度搭子登录 Cookie 实测：`GET /api/dumate/user/info`、`GET /api/dumate/points/loginBonusInfo`、带 csrftoken 的 `POST /api/dumate/points/loginBonus` 均返回 `code:0`，签到返回 `result:true`。
 - APK：`0.1.11` / `10131`，v2/v3 签名通过，包内只有 dumate.png，无 zhipu/teleagent 图标或字符串。
 
