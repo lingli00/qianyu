@@ -1908,15 +1908,21 @@
      纯前端实现，避免再改原生启动路径。 */
   function dayCheck() {
     var d = state.today || '';
-    var last = '';
-    try { last = localStorage.getItem('qy_day_v1') || ''; } catch (e) { }
     if (!d) return;
-    if (!last) { try { localStorage.setItem('qy_day_v1', d); } catch (e) { } return; }
-    if (last === d) return;
+    var last = '', ran = '';
+    try { last = localStorage.getItem('qy_day_v1') || ''; ran = localStorage.getItem('qy_autorun_v1') || ''; } catch (e) { }
+    var pending = pendingCount();
+    if (last && last !== d) {
+      for (var i = 0; i < state.accounts.length; i++) state.accounts[i].doneToday = false;
+      render();
+    }
     try { localStorage.setItem('qy_day_v1', d); } catch (e) { }
-    for (var i = 0; i < state.accounts.length; i++) state.accounts[i].doneToday = false;
-    render();
-    if (state.auto) { api('checkinAll', {}); toast('新的一天，已自动开始签到'); }
+    /* 当天还没自动跑过、且有未签账号 → 自动签到一次（不再依赖原生启动时机） */
+    if (state.auto && pending > 0 && ran !== d) {
+      try { localStorage.setItem('qy_autorun_v1', d); } catch (e) { }
+      api('checkinAll', {});
+      toast('新的一天，已自动开始签到');
+    }
   }
   loadData(function () { render(); dayCheck(); requestStatsEx(true, false); });
 })();
