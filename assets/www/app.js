@@ -139,17 +139,19 @@
     logStore = [];
     try { localStorage.removeItem(LOGBOOK_KEY); localStorage.setItem('xhx_logmig_v1', '1'); } catch (e) { }
   }
+  /* 原生日志每次都并进来（按内容去重）：
+     自动签到发生在网页还没加载时，它的 onLog 推送会丢，只能靠 dataJson 里的 logs 补齐。 */
   function logMigrate(arr) {
     if (!arr || !arr.length) return;
-    try { if (localStorage.getItem('xhx_logmig_v1') === '1') return; } catch (e) { }
     var seen = {};
     for (var j = 0; j < logStore.length; j++) seen[String(logStore[j].m || '')] = 1;
+    var added = 0;
     for (var i = arr.length - 1; i >= 0; i--) {
       var m = String(arr[i] || '').trim();
-      if (m && !seen[m]) { logStore.push({ t: Date.now() - (i + 1) * 1000, m: m }); seen[m] = 1; }
+      if (m && !seen[m]) { logStore.push({ t: Date.now() - (i + 1) * 1000, m: m }); seen[m] = 1; added++; }
     }
+    if (!added) return;
     logPrune(); logSave();
-    try { localStorage.setItem('xhx_logmig_v1', '1'); } catch (e) { }
   }
   function setLogRetention(days) {
     try { localStorage.setItem(LOGRET_KEY, String(days === 30 ? 30 : 7)); } catch (e) { }
@@ -181,7 +183,7 @@
     for (var i = 0; i < raw.length; i++) {
       var m = String(raw[i].m || '').trim();
       if (!m) continue;
-      if (/^(console\b|\[站点\]|\[TaskNotificationService\]|启动自动签到|自动签到已开启)/.test(m)) continue;
+      if (/^(console\b|\[站点\]|\[TaskNotificationService\])/.test(m)) continue;
       if (/^===\s*开始签到，共\s*\d+\s*个账号\s*===/.test(m)) { run++; continue; }
       if (/^=== 全部完成/.test(m)) { out.push({ t: raw[i].t, text: '本次签到完成', run: run, done: 1 }); continue; }
       /* A：登录结果 `[登录] 模块 · 账号 · 登录成功（键名）` 或 `[登录] 模块 · 账号 · 登录失败：原因` */
