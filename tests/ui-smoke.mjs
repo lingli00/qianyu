@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const baseUrl = process.env.QY_WEB_URL || 'file://' + path.join(root, 'assets/www/index.html');
 
-const providers = ['xhx', 'workbuddy', 'trae-cn', 'zhipu', 'minimax', 'teleagent'];
+const providers = ['xhx', 'workbuddy', 'trae-cn', 'minimax', 'dumate'];
 const accounts = providers.map((provider, i) => ({
   alias: provider + ' 测试账号', key: provider + ':uid' + i, provider,
   uid: 'uid' + i, name: provider, source: '测试', status: 'ready',
@@ -58,32 +58,32 @@ async function visibleCards() {
 await page.goto(baseUrl);
 await page.waitForTimeout(350);
 assert.deepEqual((await visibleCards()).sort(), [...providers].sort());
-assert.equal(await page.locator('text=百度搭子').count(), 0);
+assert.equal(await page.locator('#pgHome').getByText('百度搭子', { exact: true }).count(), 1);
 assert.equal(await page.locator('#pgHome [data-act="rules"]').count(), 1);
 
 await openManager();
-assert.equal(await page.locator('[data-act="moduleToggle"]').count(), 6);
-assert.equal(await page.locator('[data-act="moduleOff"]').count(), 6);
+assert.equal(await page.locator('[data-act="moduleToggle"]').count(), 5);
+assert.equal(await page.locator('[data-act="moduleOff"]').count(), 5);
 assert.equal(await page.locator('[data-act="diagToggle"]').count(), 1);
-assert.equal(await page.locator('.mod-pref-row').count(), 9);
+assert.equal(await page.locator('.mod-pref-row').count(), 8);
 await page.waitForTimeout(350);
 await page.screenshot({ path: path.join(root, 'out/ui-modules.png') });
-await page.locator('[data-act="moduleToggle"][data-id="teleagent"]').click();
+await page.locator('[data-act="moduleToggle"][data-id="dumate"]').click();
 await page.locator('[data-act="moduleToggle"][data-id="xhx"]').click();
 await closeManager();
-assert.equal((await visibleCards()).length, 4);
+assert.equal((await visibleCards()).length, 3);
 const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('qianyu_module_visibility_v1')));
-assert.equal(saved.teleagent, false);
+assert.equal(saved.dumate, false);
 assert.equal(saved.xhx, false);
 
 await page.reload();
 await page.waitForTimeout(250);
-assert.equal((await visibleCards()).length, 4);
+assert.equal((await visibleCards()).length, 3);
 
 await openManager();
 await page.locator('[data-act="moduleShowAll"]').click();
 await closeManager();
-assert.equal((await visibleCards()).length, 6);
+assert.equal((await visibleCards()).length, 5);
 
 await openManager();
 for (const id of providers) await page.locator(`[data-act="moduleToggle"][data-id="${id}"]`).click();
@@ -147,7 +147,7 @@ await page.evaluate(accounts => window.XHXUI.onStats(JSON.stringify({
 })), statsAccounts);
 await page.waitForTimeout(200);
 assert.match(await page.locator('#pgStats').innerText(), /账号用量/);
-assert.match(await page.locator('#pgStats').innerText(), /TeleAgent/);
+assert.match(await page.locator('#pgStats').innerText(), /百度搭子/);
 const statsOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 assert.ok(statsOverflow <= 1, 'stats horizontal overflow: ' + statsOverflow);
 

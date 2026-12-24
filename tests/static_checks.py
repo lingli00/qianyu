@@ -14,20 +14,22 @@ bridge4 = (ROOT / 'smali/com/codearts/xhx/MainActivity$UiBridge$4.smali').read_t
 order = re.search(r"var MODULE_ORDER = \[(.*?)\];", js)
 assert order, 'MODULE_ORDER missing'
 modules = re.findall(r"'([^']+)'", order.group(1))
-assert modules == ['xhx', 'workbuddy', 'trae-cn', 'zhipu', 'minimax', 'teleagent'], modules
-assert "id: 'dumate'" not in js and '百度搭子' not in js
+assert modules == ['xhx', 'workbuddy', 'trae-cn', 'minimax', 'dumate'], modules
+assert "id: 'dumate'" in js and '百度搭子' in js
+assert "id: 'zhipu'" not in js and "id: 'teleagent'" not in js
+assert '智谱清言' not in js and 'TeleAgent' not in js
 assert 'desktopLoginCard' not in js and 'desktopPick' not in js
 for name in ('moduleManagerSheet', 'moduleVisible', 'moduleToggle', 'moduleShowAll'):
     assert name in js, name
 assert 'qianyu_module_visibility_v1' in js
-assert '接入新模块' in js and '签屿 0.1.10' in js
+assert '接入新模块' in js and '签屿 0.1.11' in js
 assert 'renderStats2' not in js and 'renderPacks' not in js
 assert 'normalizeHistory' in js and 'historyRank' in js and 'requestBills' in js
 assert 'motionReduced' in js and 'balance-value' in js and 'sheetReturnFocus' in js
 assert '<title>签屿 · 多平台签到助手</title>' in html
-assert 'app.js?v=20261222a' in html and 'app.css?v=20261222a' in html
+assert 'app.js?v=20261224a' in html and 'app.css?v=20261224a' in html
 assert "APP_PACKAGE = 'com.qianyu.sign'" in build
-assert "APP_VERSION = '0.1.10'" in build and 'APP_VERSION_CODE = 10130' in build
+assert "APP_VERSION = '0.1.11'" in build and 'APP_VERSION_CODE = 10131' in build
 assert 'qianyu-assistant' in main
 assert 'package="com.qianyu.sign"' in manifest
 assert 'android:name="com.codearts.xhx.MainActivity"' in manifest
@@ -43,6 +45,12 @@ disp = main.split('.method private dispatchCurrent(I)V', 1)[1].split('.end metho
 assert 'invoke-direct/range {v0 .. v5}' in disp and 'invoke-direct/range {p0 ..' not in disp
 assert '<init>(Lcom/codearts/xhx/MainActivity$UiBridge;Ljava/lang/String;)V' in bridge4
 assert not list(ROOT.rglob('*.keystore')) and not list(ROOT.rglob('*.jks'))
+assert (ROOT / 'assets/www/icons/dumate.png').is_file()
+assert not (ROOT / 'assets/www/icons/zhipu.png').exists()
+assert not (ROOT / 'assets/www/icons/teleagent.png').exists()
+for obsolete in ('ZhipuProvider', 'TeleAgentProvider', 'zhipu', 'teleagent'):
+    assert obsolete not in main, obsolete
+assert 'DumateProvider' in main
 
 subprocess.run(['node', '--check', str(ROOT / 'assets/www/app.js')], check=True)
 print('Static checks passed:', ', '.join(modules))

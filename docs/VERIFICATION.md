@@ -1,3 +1,28 @@
+# 0.1.11 验证记录（离线部分）
+
+## 模块变更
+
+- 智谱清言、TeleAgent 的 UI 注册、图标、Provider 类、签到/探活/统计/登录/备份分发分支已全部删除。
+- 百度搭子恢复为第五个模块，使用百度网页登录态（BDUSS + bce-session）；图标取自本机百度搭子 APK 的启动图标。
+- 旧数据中的 zhipu / teleagent 账号会因 Provider 未注册而在启动去重时被清理。
+
+## 已完成的检查
+
+- `python3 tests/static_checks.py`：通过，模块顺序为 xhx / workbuddy / trae-cn / minimax / dumate。
+- `smali a smali -o out/classes.dex`：通过；`tests/smali_invoke_checks.py` 与 `tests/dex_verify_scan.py` 通过。
+- `classes.dex` 中已无 `ZhipuProvider`、`TeleAgentProvider`、`chatglm.cn`、`teleai.com.cn`。
+- `NODE_PATH=/root/tools/pw/node_modules node tests/ui-smoke.mjs`：通过。
+- `NODE_PATH=/root/tools/pw/node_modules node tests/ui-advanced.mjs`：通过。
+- 使用本机百度搭子登录 Cookie 实测：`GET /api/dumate/user/info`、`GET /api/dumate/points/loginBonusInfo`、带 csrftoken 的 `POST /api/dumate/points/loginBonus` 均返回 `code:0`，签到返回 `result:true`。
+- APK：`0.1.11` / `10131`，v2/v3 签名通过，包内只有 dumate.png，无 zhipu/teleagent 图标或字符串。
+
+## 待真机完成
+
+- 覆盖安装、五模块界面、导入百度搭子账号、`hasIssued` / 余额展示和日志截图。
+- 当前手机关屏锁定，Shizuku 命令、屏幕操作和交还请求均被系统拒绝；解锁一次后继续，不需要打开任何应用。
+
+---
+
 # 0.1.10 验证记录
 
 ## 原生与包信息

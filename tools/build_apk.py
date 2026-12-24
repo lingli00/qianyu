@@ -10,8 +10,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 APP_PACKAGE = 'com.qianyu.sign'
 APP_LABEL = '签屿'
-APP_VERSION = '0.1.10'
-APP_VERSION_CODE = 10130
+APP_VERSION = '0.1.11'
+APP_VERSION_CODE = 10131
 
 BASE_APK = Path(os.environ.get('QY_BASE_APK', '/sdcard/Download/ob/original-base.apk'))
 RESOURCE_TEMPLATE = ROOT / 'out/resource-template.apk'
@@ -22,7 +22,8 @@ REMOVE_ASSETS = {
     'assets/www/icons/qoder.png',
     'assets/www/icons/loomy.png',
     'assets/www/icons/astudio.png',
-    'assets/www/icons/dumate.png',
+    'assets/www/icons/zhipu.png',
+    'assets/www/icons/teleagent.png',
     'META-INF/A.SF',
     'META-INF/A.RSA',
     'META-INF/MANIFEST.MF',
@@ -40,6 +41,7 @@ def main():
         'assets/www/app.js': (ROOT / 'assets/www/app.js').read_bytes(),
         'assets/www/app.css': (ROOT / 'assets/www/app.css').read_bytes(),
         'assets/www/index.html': (ROOT / 'assets/www/index.html').read_bytes(),
+        'assets/www/icons/dumate.png': (ROOT / 'assets/www/icons/dumate.png').read_bytes(),
     }
 
     with zipfile.ZipFile(BASE_APK) as base, zipfile.ZipFile(RESOURCE_TEMPLATE) as template:
@@ -70,8 +72,11 @@ def main():
         if bad:
             raise SystemExit(f'ZIP CRC verification failed: {bad}')
         names = set(built.namelist())
-        if 'assets/www/icons/dumate.png' in names:
-            raise SystemExit('Obsolete Dumate asset is still packaged')
+        if 'assets/www/icons/dumate.png' not in names:
+            raise SystemExit('Dumate icon is missing from the package')
+        for obsolete in ('assets/www/icons/zhipu.png', 'assets/www/icons/teleagent.png'):
+            if obsolete in names:
+                raise SystemExit(f'Obsolete module asset is still packaged: {obsolete}')
     print(f'Wrote {OUT_APK} ({OUT_APK.stat().st_size} bytes)')
 
 

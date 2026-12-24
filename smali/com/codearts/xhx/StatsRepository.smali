@@ -194,23 +194,6 @@
 
     invoke-static {v6}, Lcom/codearts/xhx/StatsRepository;->put(Lcom/codearts/xhx/StatsRepository$Spec;)V
 
-    .line 86
-    new-instance v0, Lcom/codearts/xhx/StatsRepository$Spec;
-
-    const-string v4, "points/detail.data.pointsBalance"
-
-    const/4 v5, 0x0
-
-    const-string v1, "teleagent"
-
-    const/16 v2, 0x1e
-
-    const/16 v3, 0x20
-
-    invoke-direct/range {v0 .. v5}, Lcom/codearts/xhx/StatsRepository$Spec;-><init>(Ljava/lang/String;IILjava/lang/String;Z)V
-
-    invoke-static {v0}, Lcom/codearts/xhx/StatsRepository;->put(Lcom/codearts/xhx/StatsRepository$Spec;)V
-
     .line 87
     new-instance v1, Lcom/codearts/xhx/StatsRepository$Spec;
 
@@ -227,23 +210,6 @@
     invoke-direct/range {v1 .. v6}, Lcom/codearts/xhx/StatsRepository$Spec;-><init>(Ljava/lang/String;IILjava/lang/String;Z)V
 
     invoke-static {v1}, Lcom/codearts/xhx/StatsRepository;->put(Lcom/codearts/xhx/StatsRepository$Spec;)V
-
-    .line 88
-    new-instance v2, Lcom/codearts/xhx/StatsRepository$Spec;
-
-    const-string v6, "member_info.left_score"
-
-    const/4 v7, 0x0
-
-    const-string v3, "zhipu"
-
-    const/4 v4, 0x0
-
-    const/4 v5, 0x0
-
-    invoke-direct/range {v2 .. v7}, Lcom/codearts/xhx/StatsRepository$Spec;-><init>(Ljava/lang/String;IILjava/lang/String;Z)V
-
-    invoke-static {v2}, Lcom/codearts/xhx/StatsRepository;->put(Lcom/codearts/xhx/StatsRepository$Spec;)V
 
     .line 89
     new-instance v3, Lcom/codearts/xhx/StatsRepository$Spec;
@@ -331,15 +297,6 @@
     sget-object v0, Lcom/codearts/xhx/StatsRepository;->BALANCE_ONLY:Ljava/util/Map;
 
     const-string v1, "minimax"
-
-    sget-object v2, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
-
-    invoke-interface {v0, v1, v2}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-
-    .line 109
-    sget-object v0, Lcom/codearts/xhx/StatsRepository;->BALANCE_ONLY:Ljava/util/Map;
-
-    const-string v1, "teleagent"
 
     sget-object v2, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 
@@ -1767,25 +1724,9 @@
 
     move-result v1
 
-    if-eqz v1, :cond_64
-
-    invoke-static {p1}, Lcom/codearts/xhx/HuaweiProvider;->balance(Ljava/lang/String;)I
-
-    move-result p0
-
-    return p0
-
-    .line 741
-    :cond_64
-    const-string v1, "teleagent"
-
-    invoke-virtual {v1, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v1
-
     if-eqz v1, :cond_71
 
-    invoke-static {p1}, Lcom/codearts/xhx/TeleAgentProvider;->balance(Ljava/lang/String;)I
+    invoke-static {p1}, Lcom/codearts/xhx/HuaweiProvider;->balance(Ljava/lang/String;)I
 
     move-result p0
 
@@ -1799,25 +1740,9 @@
 
     move-result v1
 
-    if-eqz v1, :cond_7e
-
-    invoke-static {p1}, Lcom/codearts/xhx/QoderProvider;->balance(Ljava/lang/String;)I
-
-    move-result p0
-
-    return p0
-
-    .line 743
-    :cond_7e
-    const-string v1, "zhipu"
-
-    invoke-virtual {v1, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v1
-
     if-eqz v1, :cond_8b
 
-    invoke-static {p1}, Lcom/codearts/xhx/ZhipuProvider;->balance(Ljava/lang/String;)I
+    invoke-static {p1}, Lcom/codearts/xhx/QoderProvider;->balance(Ljava/lang/String;)I
 
     move-result p0
 
@@ -3497,7 +3422,7 @@
 
     move-result v9
 
-    if-eqz v9, :cond_bd
+    if-eqz v9, :cond_de
 
     .line 380
     invoke-static {v0, v11}, Lcom/codearts/xhx/StatsRepository;->value([Ljava/lang/String;I)Ljava/lang/String;
@@ -3529,45 +3454,6 @@
     .line 384
     return-object v7
 
-    .line 386
-    :cond_bd
-    const-string v9, "teleagent"
-
-    iget-object v10, v7, Lcom/codearts/xhx/StatsRepository$AccountStats;->providerId:Ljava/lang/String;
-
-    invoke-virtual {v9, v10}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v9
-
-    if-eqz v9, :cond_de
-
-    .line 387
-    invoke-static {v0, v11}, Lcom/codearts/xhx/StatsRepository;->value([Ljava/lang/String;I)Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-static {v0}, Lcom/codearts/xhx/TeleAgentProvider;->bills(Ljava/lang/String;)Lorg/json/JSONArray;
-
-    move-result-object v0
-
-    .line 388
-    invoke-static {v0, v1, v2}, Lcom/codearts/xhx/TeleAgentProvider;->windowedBills(Lorg/json/JSONArray;J)Lorg/json/JSONArray;
-
-    move-result-object v3
-
-    .line 389
-    invoke-static {v7, v3, v1, v2}, Lcom/codearts/xhx/StatsRepository;->applyGeneric(Lcom/codearts/xhx/StatsRepository$AccountStats;Lorg/json/JSONArray;J)V
-
-    .line 390
-    iget-object v1, v7, Lcom/codearts/xhx/StatsRepository$AccountStats;->providerId:Ljava/lang/String;
-
-    invoke-static {v1, v7, v0, v7}, Lcom/codearts/xhx/StatsRepository;->windowCheck(Ljava/lang/String;Lcom/codearts/xhx/StatsRepository$AccountStats;Lorg/json/JSONArray;Lcom/codearts/xhx/StatsRepository$AccountStats;)V
-
-    .line 391
-    iput-object v8, v7, Lcom/codearts/xhx/StatsRepository$AccountStats;->error:Ljava/lang/String;
-
-    .line 392
-    return-object v7
 
     .line 394
     :cond_de

@@ -1675,38 +1675,6 @@
 
     move-object/from16 v4, p5
 
-    const-string v5, "teleagent"
-
-    invoke-virtual {v5, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v5
-
-    if-eqz v5, :after_tg
-
-    if-eqz v3, :need_tg_id
-
-    invoke-virtual {v3}, Ljava/lang/String;->isEmpty()Z
-
-    move-result v5
-
-    if-nez v5, :need_tg_id
-
-    const-string v5, "teleagent"
-
-    invoke-virtual {v5, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v5
-
-    if-eqz v5, :after_tg
-
-    :need_tg_id
-    invoke-static {v2}, Lcom/codearts/xhx/TeleAgentProvider;->accountIdOf(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v3
-
-    move-object/from16 p3, v3
-
-    :after_tg
     filled-new-array/range {p1 .. p6}, [Ljava/lang/String;
 
     move-result-object v5
@@ -2312,19 +2280,6 @@
     goto :build
 
     :not_minimax
-    const-string v0, "teleagent"
-
-    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v0
-
-    if-eqz v0, :not_teleagent
-
-    const-string p0, "TeleAgent"
-
-    goto :build
-
-    :not_teleagent
     const-string v0, "trae-cn"
 
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -3063,7 +3018,7 @@
 
     const-string v13, "items"
 
-    if-eqz v7, :cond_72
+    if-eqz v7, :cond_b3
 
     .line 1808
     :try_start_3d
@@ -3122,75 +3077,6 @@
 
     return-object v0
 
-    .line 1814
-    :cond_72
-    const-string v7, "teleagent"
-
-    invoke-direct {v1, v5}, Lcom/codearts/xhx/MainActivity;->providerOf([Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v14
-
-    invoke-virtual {v7, v14}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v7
-
-    if-eqz v7, :cond_b3
-
-    .line 1815
-    aget-object v2, v5, v12
-
-    invoke-static {v2}, Lcom/codearts/xhx/TeleAgentProvider;->bills(Ljava/lang/String;)Lorg/json/JSONArray;
-
-    move-result-object v2
-
-    .line 1816
-    invoke-virtual {v4, v13, v2}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-
-    .line 1817
-    invoke-direct {v1}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
-
-    move-result-object v5
-
-    new-instance v6, Ljava/lang/StringBuilder;
-
-    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v6, v10}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v6
-
-    invoke-virtual {v6, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-interface {v5, v0, v9}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
-
-    move-result v0
-
-    invoke-virtual {v4, v11, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;I)Lorg/json/JSONObject;
-
-    .line 1818
-    invoke-virtual {v2}, Lorg/json/JSONArray;->length()I
-
-    move-result v0
-
-    if-nez v0, :cond_ae
-
-    const-string v0, "TeleAgent \u79ef\u5206\u6279\u6b21\u6765\u81ea portal /points/detail"
-
-    invoke-virtual {v4, v8, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-
-    .line 1819
-    :cond_ae
-    invoke-virtual {v4}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
-
-    move-result-object v0
-
-    return-object v0
 
     .line 1821
     :cond_b3
@@ -3484,7 +3370,7 @@
 
     move-result v7
 
-    if-eqz v7, :cond_1f8
+    if-eqz v7, :cond_239
 
     .line 1850
     aget-object v2, v5, v12
@@ -3542,75 +3428,6 @@
 
     return-object v0
 
-    .line 1856
-    :cond_1f8
-    const-string v7, "zhipu"
-
-    invoke-direct {v1, v5}, Lcom/codearts/xhx/MainActivity;->providerOf([Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v14
-
-    invoke-virtual {v7, v14}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v7
-
-    if-eqz v7, :cond_239
-
-    .line 1857
-    aget-object v2, v5, v12
-
-    invoke-static {v2}, Lcom/codearts/xhx/ZhipuProvider;->bills(Ljava/lang/String;)Lorg/json/JSONArray;
-
-    move-result-object v2
-
-    .line 1858
-    invoke-virtual {v4, v13, v2}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-
-    .line 1859
-    invoke-direct {v1}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
-
-    move-result-object v5
-
-    new-instance v6, Ljava/lang/StringBuilder;
-
-    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v6, v10}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v6
-
-    invoke-virtual {v6, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-interface {v5, v0, v9}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
-
-    move-result v0
-
-    invoke-virtual {v4, v11, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;I)Lorg/json/JSONObject;
-
-    .line 1860
-    invoke-virtual {v2}, Lorg/json/JSONArray;->length()I
-
-    move-result v0
-
-    if-nez v0, :cond_234
-
-    const-string v0, "\u667a\u8c31\u6e05\u8a00\u53ea\u63d0\u4f9b\u79ef\u5206\u4f59\u989d\uff0c\u6ca1\u6709\u9010\u7b14\u6d41\u6c34"
-
-    invoke-virtual {v4, v8, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;Ljava/lang/Object;)Lorg/json/JSONObject;
-
-    .line 1861
-    :cond_234
-    invoke-virtual {v4}, Lorg/json/JSONObject;->toString()Ljava/lang/String;
-
-    move-result-object v0
-
-    return-object v0
 
     .line 1863
     :cond_239
@@ -9280,7 +9097,7 @@
 
     move-result v0
 
-    if-eqz v0, :cond_6b
+    if-eqz v0, :cond_8f
 
     .line 773
     const-string p0, "https://sso.xfyun.cn"
@@ -9288,50 +9105,6 @@
     const-string v0, "https://xingchen.xfyun.cn"
 
     const-string v1, "https://agent.xfyun.cn"
-
-    filled-new-array {v1, p0, v0}, [Ljava/lang/String;
-
-    move-result-object p0
-
-    return-object p0
-
-    .line 775
-    :cond_6b
-    const-string v0, "zhipu"
-
-    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_7c
-
-    .line 776
-    const-string p0, "https://chatglm.cn"
-
-    const-string v0, "https://bigmodel.cn"
-
-    filled-new-array {p0, v0}, [Ljava/lang/String;
-
-    move-result-object p0
-
-    return-object p0
-
-    .line 778
-    :cond_7c
-    const-string v0, "teleagent"
-
-    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result p0
-
-    if-eqz p0, :cond_8f
-
-    .line 780
-    const-string p0, "https://agent.teleai.com.cn"
-
-    const-string v0, "https://teleai.com.cn"
-
-    const-string v1, "https://ta.teleai.com.cn"
 
     filled-new-array {v1, p0, v0}, [Ljava/lang/String;
 
@@ -10280,15 +10053,7 @@
 
     move-result v0
 
-    if-nez v0, :cond_2b
-
-    const-string v0, "zhipu"
-
-    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v0
-
-    if-nez v0, :cond_2b
+    if-nez v0, :cond_yes
 
     .line 2602
     const-string v0, "loomy"
@@ -10297,7 +10062,7 @@
 
     move-result v0
 
-    if-nez v0, :cond_2b
+    if-nez v0, :cond_yes
 
     const-string v0, "astudio"
 
@@ -10305,30 +10070,15 @@
 
     move-result v0
 
-    if-nez v0, :cond_2b
+    if-nez v0, :cond_yes
 
-    .line 2603
-    const-string v0, "teleagent"
-
-    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result p0
-
-    if-eqz p0, :cond_29
-
-    goto :goto_2b
-
-    :cond_29
     const/4 p0, 0x0
 
-    goto :goto_2c
+    return p0
 
-    :cond_2b
-    :goto_2b
+    :cond_yes
     const/4 p0, 0x1
 
-    .line 2601
-    :goto_2c
     return p0
 .end method
 
@@ -10558,59 +10308,9 @@
 
     move-result v1
 
-    if-eqz v1, :cond_a0
+    if-eqz v1, :cond_c9
 
     invoke-virtual {p1, v3}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
-
-    move-result p0
-
-    return p0
-
-    .line 2867
-    :cond_a0
-    const-string v1, "zhipu"
-
-    invoke-virtual {v1, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v1
-
-    if-eqz v1, :cond_ba
-
-    const-string p0, "chatglm.cn"
-
-    invoke-virtual {p1, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
-
-    move-result p0
-
-    if-nez p0, :cond_b8
-
-    const-string p0, "bigmodel.cn"
-
-    invoke-virtual {p1, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
-
-    move-result p0
-
-    if-eqz p0, :cond_b9
-
-    :cond_b8
-    move v0, v2
-
-    :cond_b9
-    return v0
-
-    .line 2868
-    :cond_ba
-    const-string v1, "teleagent"
-
-    invoke-virtual {v1, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result p0
-
-    if-eqz p0, :cond_c9
-
-    const-string p0, "teleai.com.cn"
-
-    invoke-virtual {p1, p0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 
     move-result p0
 
@@ -14478,25 +14178,9 @@
 
     move-result v0
 
-    if-eqz v0, :cond_27
-
-    invoke-static {p1}, Lcom/codearts/xhx/QoderProvider;->probe(Ljava/lang/String;)[Ljava/lang/String;
-
-    move-result-object p0
-
-    return-object p0
-
-    .line 2674
-    :cond_27
-    const-string v0, "zhipu"
-
-    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v0
-
     if-eqz v0, :cond_34
 
-    invoke-static {p1}, Lcom/codearts/xhx/ZhipuProvider;->probe(Ljava/lang/String;)[Ljava/lang/String;
+    invoke-static {p1}, Lcom/codearts/xhx/QoderProvider;->probe(Ljava/lang/String;)[Ljava/lang/String;
 
     move-result-object p0
 
@@ -14526,25 +14210,9 @@
 
     move-result v0
 
-    if-eqz v0, :cond_4e
+    if-eqz v0, :cond_5b
 
     invoke-static {p1}, Lcom/codearts/xhx/TraeProvider;->probe(Ljava/lang/String;)[Ljava/lang/String;
-
-    move-result-object p0
-
-    return-object p0
-
-    .line 2677
-    :cond_4e
-    const-string v0, "teleagent"
-
-    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result p0
-
-    if-eqz p0, :cond_5b
-
-    invoke-static {p1}, Lcom/codearts/xhx/TeleAgentProvider;->probe(Ljava/lang/String;)[Ljava/lang/String;
 
     move-result-object p0
 
@@ -14607,16 +14275,6 @@
     .line 2972
     move-object/from16 v1, p0
 
-    const-string v0, "teleagent"
-
-    invoke-direct/range {p0 .. p1}, Lcom/codearts/xhx/MainActivity;->providerOf([Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v2
-
-    invoke-virtual {v0, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v0
-
     const-string v2, "loginfailset_"
 
     const-string v3, "loginfailmsg_"
@@ -14641,322 +14299,6 @@
 
     const-string v14, "ok"
 
-    if-eqz v0, :cond_149
-
-    .line 2973
-    invoke-direct/range {p0 .. p1}, Lcom/codearts/xhx/MainActivity;->keyOf([Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v0
-
-    .line 2974
-    aget-object v15, p1, v11
-
-    invoke-static {v15}, Lcom/codearts/xhx/TeleAgentProvider;->status(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v15
-
-    .line 2975
-    invoke-direct {v1}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
-
-    move-result-object v16
-
-    move/from16 v17, v11
-
-    invoke-interface/range {v16 .. v16}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v11
-
-    const/16 v16, 0x0
-
-    new-instance v13, Ljava/lang/StringBuilder;
-
-    invoke-direct {v13}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v13, v10}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v13
-
-    invoke-virtual {v13, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v13
-
-    invoke-virtual {v13}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v13
-
-    invoke-virtual {v14, v15}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v18
-
-    if-eqz v18, :cond_53
-
-    goto :goto_54
-
-    :cond_53
-    move-object v5, v12
-
-    :goto_54
-    invoke-interface {v11, v13, v5}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v5
-
-    invoke-interface {v5}, Landroid/content/SharedPreferences$Editor;->apply()V
-
-    .line 2976
-    invoke-virtual {v14, v15}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v5
-
-    if-eqz v5, :cond_ac
-
-    invoke-direct {v1}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
-
-    move-result-object v5
-
-    invoke-interface {v5}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v5
-
-    new-instance v11, Ljava/lang/StringBuilder;
-
-    invoke-direct {v11}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v11, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v4
-
-    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v4
-
-    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v4
-
-    invoke-interface {v5, v4}, Landroid/content/SharedPreferences$Editor;->remove(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v4
-
-    new-instance v5, Ljava/lang/StringBuilder;
-
-    invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v5, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v3
-
-    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v3
-
-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v3
-
-    invoke-interface {v4, v3}, Landroid/content/SharedPreferences$Editor;->remove(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v3
-
-    new-instance v4, Ljava/lang/StringBuilder;
-
-    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v4, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v2
-
-    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v2
-
-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v2
-
-    invoke-interface {v3, v2}, Landroid/content/SharedPreferences$Editor;->remove(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v2
-
-    invoke-interface {v2}, Landroid/content/SharedPreferences$Editor;->apply()V
-
-    goto :goto_b1
-
-    .line 2977
-    :cond_ac
-    const-string v2, "TeleAgent \u767b\u5f55\u6001\u5931\u6548"
-
-    invoke-direct {v1, v0, v2}, Lcom/codearts/xhx/MainActivity;->markLoginExpired(Ljava/lang/String;Ljava/lang/String;)V
-
-    .line 2978
-    :goto_b1
-    const-string v2, "teleagent"
-
-    const/4 v3, 0x2
-
-    aget-object v3, p1, v3
-
-    const/4 v4, 0x3
-
-    aget-object v4, p1, v4
-
-    invoke-static {v2, v3, v4}, Lcom/codearts/xhx/MainActivity;->aliasOf(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v2
-
-    aget-object v3, p1, v16
-
-    invoke-virtual {v2, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v3
-
-    if-nez v3, :cond_c5
-
-    aput-object v2, p1, v16
-
-    invoke-direct {v1}, Lcom/codearts/xhx/MainActivity;->saveAccounts()V
-
-    invoke-direct {v1}, Lcom/codearts/xhx/MainActivity;->pushState()V
-
-    .line 2979
-    :cond_c5
-    invoke-virtual {v14, v15}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v2
-
-    if-eqz v2, :cond_148
-
-    .line 2980
-    aget-object v2, p1, v17
-
-    invoke-static {v2}, Lcom/codearts/xhx/TeleAgentProvider;->balance(Ljava/lang/String;)I
-
-    move-result v2
-
-    .line 2981
-    if-ltz v2, :cond_f3
-
-    invoke-direct {v1}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
-
-    move-result-object v3
-
-    invoke-interface {v3}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v3
-
-    new-instance v4, Ljava/lang/StringBuilder;
-
-    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v4, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v4
-
-    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v4
-
-    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v4
-
-    invoke-interface {v3, v4, v2}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v2
-
-    invoke-interface {v2}, Landroid/content/SharedPreferences$Editor;->apply()V
-
-    .line 2982
-    :cond_f3
-    aget-object v2, p1, v17
-
-    invoke-static {v2}, Lcom/codearts/xhx/TeleAgentProvider;->checkinStatus(Ljava/lang/String;)Lorg/json/JSONObject;
-
-    move-result-object v2
-
-    .line 2983
-    if-eqz v2, :cond_148
-
-    const-string v3, "todayDone"
-
-    move/from16 v4, v16
-
-    invoke-virtual {v2, v3, v4}, Lorg/json/JSONObject;->optBoolean(Ljava/lang/String;Z)Z
-
-    move-result v2
-
-    if-eqz v2, :cond_148
-
-    .line 2984
-    invoke-direct {v1}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
-
-    move-result-object v2
-
-    invoke-interface {v2}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v2
-
-    new-instance v3, Ljava/lang/StringBuilder;
-
-    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v3, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v3
-
-    invoke-direct {v1}, Lcom/codearts/xhx/MainActivity;->today()Ljava/lang/String;
-
-    move-result-object v4
-
-    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v3
-
-    invoke-virtual {v3, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v3
-
-    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v3
-
-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v3
-
-    move/from16 v4, v17
-
-    invoke-interface {v2, v3, v4}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v2
-
-    new-instance v3, Ljava/lang/StringBuilder;
-
-    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v3, v10}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v3
-
-    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v0
-
-    .line 2985
-    invoke-interface {v2, v0, v6}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v0
-
-    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
-
-    .line 2988
-    :cond_148
-    return-void
-
-    .line 2990
     :cond_149
     invoke-direct/range {p0 .. p1}, Lcom/codearts/xhx/MainActivity;->keyOf([Ljava/lang/String;)Ljava/lang/String;
 
@@ -16684,7 +16026,7 @@
 
     move-result v6
 
-    if-eqz v6, :cond_89f
+    if-eqz v6, :cond_9cc
 
     .line 3092
     invoke-static/range {v24 .. v24}, Lcom/codearts/xhx/QoderProvider;->status(Ljava/lang/String;)Ljava/lang/String;
@@ -17001,337 +16343,6 @@
 
     .line 3107
     :goto_89e
-    return-void
-
-    .line 3109
-    :cond_89f
-    const-string v6, "zhipu"
-
-    invoke-direct/range {p0 .. p1}, Lcom/codearts/xhx/MainActivity;->providerOf([Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v11
-
-    invoke-virtual {v6, v11}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v6
-
-    if-eqz v6, :cond_9cc
-
-    .line 3110
-    invoke-static/range {v24 .. v24}, Lcom/codearts/xhx/ZhipuProvider;->status(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v6
-
-    .line 3111
-    invoke-virtual {v14, v6}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v11
-
-    if-eqz v11, :cond_8ba
-
-    invoke-static/range {v24 .. v24}, Lcom/codearts/xhx/ZhipuProvider;->balance(Ljava/lang/String;)I
-
-    move-result v15
-
-    goto :goto_8bb
-
-    :cond_8ba
-    const/4 v15, -0x1
-
-    .line 3112
-    :goto_8bb
-    invoke-direct {v1}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
-
-    move-result-object v11
-
-    invoke-interface {v11}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v11
-
-    new-instance v13, Ljava/lang/StringBuilder;
-
-    invoke-direct {v13}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v13, v10}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v13
-
-    invoke-virtual {v13, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v13
-
-    invoke-virtual {v13}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v13
-
-    .line 3113
-    invoke-virtual {v14, v6}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v16
-
-    if-eqz v16, :cond_8df
-
-    move-object/from16 v27, v5
-
-    move-object/from16 v5, v18
-
-    goto :goto_8eb
-
-    :cond_8df
-    invoke-virtual {v12, v6}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v16
-
-    move-object/from16 v27, v5
-
-    if-eqz v16, :cond_8e9
-
-    move-object v5, v12
-
-    goto :goto_8eb
-
-    :cond_8e9
-    move-object/from16 v5, v22
-
-    .line 3112
-    :goto_8eb
-    invoke-interface {v11, v13, v5}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v5
-
-    .line 3113
-    invoke-interface {v5}, Landroid/content/SharedPreferences$Editor;->apply()V
-
-    .line 3114
-    invoke-virtual {v14, v6}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v5
-
-    if-eqz v5, :cond_943
-
-    invoke-direct {v1}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
-
-    move-result-object v5
-
-    invoke-interface {v5}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v5
-
-    new-instance v11, Ljava/lang/StringBuilder;
-
-    invoke-direct {v11}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v11, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v4
-
-    invoke-virtual {v4, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v4
-
-    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v4
-
-    invoke-interface {v5, v4}, Landroid/content/SharedPreferences$Editor;->remove(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v4
-
-    new-instance v5, Ljava/lang/StringBuilder;
-
-    invoke-direct {v5}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v5, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v3
-
-    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v3
-
-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v3
-
-    invoke-interface {v4, v3}, Landroid/content/SharedPreferences$Editor;->remove(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v3
-
-    new-instance v4, Ljava/lang/StringBuilder;
-
-    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v4, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v2
-
-    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v2
-
-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v2
-
-    invoke-interface {v3, v2}, Landroid/content/SharedPreferences$Editor;->remove(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v2
-
-    invoke-interface {v2}, Landroid/content/SharedPreferences$Editor;->apply()V
-
-    goto :goto_94e
-
-    .line 3115
-    :cond_943
-    invoke-virtual {v12, v6}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v2
-
-    if-eqz v2, :cond_94e
-
-    const-string v2, "\u667a\u8c31\u6e05\u8a00 \u767b\u5f55\u6001\u5931\u6548"
-
-    invoke-direct {v1, v0, v2}, Lcom/codearts/xhx/MainActivity;->markLoginExpired(Ljava/lang/String;Ljava/lang/String;)V
-
-    .line 3116
-    :cond_94e
-    :goto_94e
-    if-ltz v15, :cond_970
-
-    invoke-direct {v1}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
-
-    move-result-object v2
-
-    invoke-interface {v2}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v2
-
-    new-instance v3, Ljava/lang/StringBuilder;
-
-    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v3, v8}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v3
-
-    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v3
-
-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v3
-
-    invoke-interface {v2, v3, v15}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v2
-
-    invoke-interface {v2}, Landroid/content/SharedPreferences$Editor;->apply()V
-
-    .line 3117
-    :cond_970
-    invoke-virtual {v14, v6}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v2
-
-    if-eqz v2, :cond_9c6
-
-    .line 3118
-    invoke-static/range {v24 .. v24}, Lcom/codearts/xhx/ZhipuProvider;->todayDone(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v2
-
-    .line 3119
-    if-eqz v2, :cond_9c6
-
-    invoke-virtual {v2}, Ljava/lang/String;->isEmpty()Z
-
-    move-result v2
-
-    if-nez v2, :cond_9c6
-
-    .line 3120
-    invoke-direct {v1}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
-
-    move-result-object v2
-
-    invoke-interface {v2}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v2
-
-    new-instance v3, Ljava/lang/StringBuilder;
-
-    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v3, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v3
-
-    invoke-direct {v1}, Lcom/codearts/xhx/MainActivity;->today()Ljava/lang/String;
-
-    move-result-object v4
-
-    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v3
-
-    invoke-virtual {v3, v9}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v3
-
-    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v3
-
-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v3
-
-    const/4 v4, 0x1
-
-    invoke-interface {v2, v3, v4}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v2
-
-    new-instance v3, Ljava/lang/StringBuilder;
-
-    invoke-direct {v3}, Ljava/lang/StringBuilder;-><init>()V
-
-    invoke-virtual {v3, v10}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v3
-
-    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    move-result-object v0
-
-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v0
-
-    .line 3121
-    move-object/from16 v5, v27
-
-    invoke-interface {v2, v0, v5}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v0
-
-    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
-
-    .line 3124
-    :cond_9c6
-    :try_start_9c6
-    invoke-static/range {v25 .. v26}, Ljava/lang/Thread;->sleep(J)V
-    :try_end_9c9
-    .catch Ljava/lang/InterruptedException; {:try_start_9c6 .. :try_end_9c9} :catch_9ca
-
-    goto :goto_9cb
-
-    :catch_9ca
-    move-exception v0
-
-    .line 3125
-    :goto_9cb
     return-void
 
     .line 3127
@@ -19120,23 +18131,9 @@
 
     move-result v0
 
-    if-eqz v0, :cond_3b
-
-    const-string p0, "\u534e\u4e3a\u7801\u9053"
-
-    return-object p0
-
-    .line 391
-    :cond_3b
-    const-string v0, "zhipu"
-
-    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v0
-
     if-eqz v0, :cond_46
 
-    const-string p0, "\u667a\u8c31\u6e05\u8a00"
+    const-string p0, "\u534e\u4e3a\u7801\u9053"
 
     return-object p0
 
@@ -19176,23 +18173,9 @@
 
     move-result v0
 
-    if-eqz v0, :cond_67
-
-    const-string p0, "\u8baf\u98de AStudio"
-
-    return-object p0
-
-    .line 395
-    :cond_67
-    const-string v0, "teleagent"
-
-    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v0
-
     if-eqz v0, :cond_72
 
-    const-string p0, "TeleAgent"
+    const-string p0, "\u8baf\u98de AStudio"
 
     return-object p0
 
@@ -20548,7 +19531,7 @@
 
     move-result v0
 
-    if-eqz v0, :cond_27
+    if-eqz v0, :cond_34
 
     invoke-static {p1}, Lcom/codearts/xhx/QoderProvider;->hasSession(Ljava/lang/String;)Z
 
@@ -20556,21 +19539,6 @@
 
     return p0
 
-    .line 2663
-    :cond_27
-    const-string v0, "zhipu"
-
-    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_34
-
-    invoke-static {p1}, Lcom/codearts/xhx/ZhipuProvider;->hasSession(Ljava/lang/String;)Z
-
-    move-result p0
-
-    return p0
 
     .line 2664
     :cond_34
@@ -20596,7 +19564,7 @@
 
     move-result v0
 
-    if-eqz v0, :cond_4e
+    if-eqz v0, :cond_5b
 
     invoke-static {p1}, Lcom/codearts/xhx/TraeProvider;->hasLogin(Ljava/lang/String;)Z
 
@@ -20604,21 +19572,6 @@
 
     return p0
 
-    .line 2666
-    :cond_4e
-    const-string v0, "teleagent"
-
-    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result p0
-
-    if-eqz p0, :cond_5b
-
-    invoke-static {p1}, Lcom/codearts/xhx/TeleAgentProvider;->hasLogin(Ljava/lang/String;)Z
-
-    move-result p0
-
-    return p0
 
     .line 2667
     :cond_5b
@@ -21857,11 +20810,7 @@
 
     const-string v8, "trae-cn"
 
-    const-string v9, "teleagent"
-
     const-string v10, "huawei"
-
-    const-string v11, "zhipu"
 
     const-string v12, "qoder"
 
@@ -21897,7 +20846,7 @@
 
     move-result v7
 
-    if-eqz v7, :cond_5a
+    if-eqz v7, :cond_65
 
     .line 2399
     invoke-static {v4}, Lcom/codearts/xhx/QoderProvider;->checkin(Ljava/lang/String;)[Ljava/lang/String;
@@ -21907,27 +20856,12 @@
     goto :goto_9a
 
     .line 2400
-    :cond_5a
-    invoke-virtual {v11, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v7
-
-    if-eqz v7, :cond_65
-
-    .line 2401
-    invoke-static {v4}, Lcom/codearts/xhx/ZhipuProvider;->checkin(Ljava/lang/String;)[Ljava/lang/String;
-
-    move-result-object v7
-
-    goto :goto_9a
-
-    .line 2402
     :cond_65
     invoke-virtual {v10, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v7
 
-    if-eqz v7, :cond_70
+    if-eqz v7, :cond_7b
 
     .line 2403
     invoke-static {v4}, Lcom/codearts/xhx/HuaweiProvider;->checkin(Ljava/lang/String;)[Ljava/lang/String;
@@ -21937,21 +20871,6 @@
     goto :goto_9a
 
     .line 2404
-    :cond_70
-    invoke-virtual {v9, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v7
-
-    if-eqz v7, :cond_7b
-
-    .line 2405
-    invoke-static {v4}, Lcom/codearts/xhx/TeleAgentProvider;->checkin(Ljava/lang/String;)[Ljava/lang/String;
-
-    move-result-object v7
-
-    goto :goto_9a
-
-    .line 2406
     :cond_7b
     invoke-virtual {v8, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
@@ -22319,7 +21238,7 @@
 
     move-result v2
 
-    if-eqz v2, :cond_1bf
+    if-eqz v2, :cond_1cc
 
     invoke-static/range {v18 .. v18}, Lcom/codearts/xhx/QoderProvider;->balance(Ljava/lang/String;)I
 
@@ -22330,28 +21249,12 @@
     goto :goto_1f9
 
     .line 2435
-    :cond_1bf
-    invoke-virtual {v11, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v2
-
-    if-eqz v2, :cond_1cc
-
-    invoke-static/range {v18 .. v18}, Lcom/codearts/xhx/ZhipuProvider;->balance(Ljava/lang/String;)I
-
-    move-result v2
-
-    move/from16 v23, v2
-
-    goto :goto_1f9
-
-    .line 2437
     :cond_1cc
     invoke-virtual {v10, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v2
 
-    if-eqz v2, :cond_1d9
+    if-eqz v2, :cond_1e6
 
     invoke-static/range {v18 .. v18}, Lcom/codearts/xhx/HuaweiProvider;->balance(Ljava/lang/String;)I
 
@@ -22362,22 +21265,6 @@
     goto :goto_1f9
 
     .line 2438
-    :cond_1d9
-    invoke-virtual {v9, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v2
-
-    if-eqz v2, :cond_1e6
-
-    invoke-static/range {v18 .. v18}, Lcom/codearts/xhx/TeleAgentProvider;->balance(Ljava/lang/String;)I
-
-    move-result v2
-
-    move/from16 v23, v2
-
-    goto :goto_1f9
-
-    .line 2439
     :cond_1e6
     invoke-virtual {v8, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
@@ -22407,21 +21294,9 @@
 
     move-result v2
 
-    if-eqz v2, :cond_202
-
-    const-string v2, "Qoder"
-
-    goto :goto_228
-
-    .line 2443
-    :cond_202
-    invoke-virtual {v11, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v2
-
     if-eqz v2, :cond_20b
 
-    const-string v2, "\u667a\u8c31\u6e05\u8a00"
+    const-string v2, "Qoder"
 
     goto :goto_228
 
@@ -22431,21 +21306,9 @@
 
     move-result v2
 
-    if-eqz v2, :cond_214
-
-    const-string v2, "\u534e\u4e3a\u7801\u9053"
-
-    goto :goto_228
-
-    .line 2445
-    :cond_214
-    invoke-virtual {v9, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v2
-
     if-eqz v2, :cond_21d
 
-    const-string v2, "TeleAgent"
+    const-string v2, "\u534e\u4e3a\u7801\u9053"
 
     goto :goto_228
 
@@ -22663,105 +21526,6 @@
     return-void
 .end method
 
-.method private fixTeleAgentAccounts()V
-    .registers 8
-
-    iget-object v0, p0, Lcom/codearts/xhx/MainActivity;->accts:Ljava/util/ArrayList;
-
-    invoke-virtual {v0}, Ljava/util/ArrayList;->iterator()Ljava/util/Iterator;
-
-    move-result-object v0
-
-    const/4 v1, 0x0
-
-    :loop
-    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result v2
-
-    if-eqz v2, :done
-
-    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-
-    move-result-object v2
-
-    check-cast v2, [Ljava/lang/String;
-
-    invoke-direct {p0, v2}, Lcom/codearts/xhx/MainActivity;->providerOf([Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v3
-
-    const-string v4, "teleagent"
-
-    invoke-virtual {v4, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v3
-
-    if-eqz v3, :loop
-
-    const/4 v3, 0x1
-
-    aget-object v3, v2, v3
-
-    invoke-static {v3}, Lcom/codearts/xhx/TeleAgentProvider;->accountIdOf(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v3
-
-    invoke-virtual {v3}, Ljava/lang/String;->isEmpty()Z
-
-    move-result v4
-
-    if-nez v4, :loop
-
-    const/4 v4, 0x2
-
-    aget-object v5, v2, v4
-
-    invoke-virtual {v3, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v5
-
-    if-nez v5, :alias
-
-    aput-object v3, v2, v4
-
-    const/4 v1, 0x1
-
-    :alias
-    const/4 v4, 0x3
-
-    aget-object v4, v2, v4
-
-    const-string v5, "teleagent"
-
-    invoke-static {v5, v3, v4}, Lcom/codearts/xhx/MainActivity;->aliasOf(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v3
-
-    const/4 v4, 0x0
-
-    aget-object v5, v2, v4
-
-    invoke-virtual {v3, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v5
-
-    if-nez v5, :loop
-
-    aput-object v3, v2, v4
-
-    const/4 v1, 0x1
-
-    goto :loop
-
-    :done
-    if-eqz v1, :ret
-
-    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->saveAccounts()V
-
-    :ret
-    return-void
-.end method
 
 .method private saveAccounts()V
     .registers 8
@@ -23720,95 +22484,22 @@
     .registers 3
 
     .line 2693
-    const-string v0, "loomy"
-
-    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v0
-
-    const-string v1, "\u7f51\u9875\u767b\u5f55"
-
-    if-eqz v0, :cond_b
-
-    return-object v1
-
-    .line 2694
-    :cond_b
-    const-string v0, "astudio"
-
-    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_14
-
-    return-object v1
-
-    .line 2695
-    :cond_14
     const-string v0, "qoder"
 
     invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 
     move-result v0
 
-    if-eqz v0, :cond_1f
+    if-eqz v0, :qoder
 
-    const-string p0, "\u7c98\u8d34\u51ed\u636e"
+    const-string p0, "\u7f51\u9875\u767b\u5f55"
 
     return-object p0
 
-    .line 2696
-    :cond_1f
-    const-string v0, "zhipu"
+    :qoder
+    const-string p0, "\u7c98\u8d34\u51ed\u636e"
 
-    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_28
-
-    return-object v1
-
-    .line 2697
-    :cond_28
-    const-string v0, "huawei"
-
-    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_31
-
-    return-object v1
-
-    .line 2698
-    :cond_31
-    const-string v0, "trae-cn"
-
-    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_3a
-
-    return-object v1
-
-    .line 2699
-    :cond_3a
-    const-string v0, "teleagent"
-
-    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result p0
-
-    if-eqz p0, :cond_43
-
-    return-object v1
-
-    .line 2700
-    :cond_43
-    return-object v1
+    return-object p0
 .end method
 
 .method private sourceOf([Ljava/lang/String;)Ljava/lang/String;
@@ -24545,7 +23236,7 @@
 
     move-result v0
 
-    if-eqz v0, :cond_54
+    if-eqz v0, :cond_70
 
     .line 2262
     const-string v0, "https://agent.xfyun.cn/overview/"
@@ -24553,42 +23244,6 @@
     invoke-direct {p0, v0, p1}, Lcom/codearts/xhx/MainActivity;->startLoginAt(Ljava/lang/String;Ljava/lang/String;)V
 
     .line 2263
-    return-void
-
-    .line 2265
-    :cond_54
-    const-string v0, "zhipu"
-
-    invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_62
-
-    .line 2266
-    const-string v0, "https://chatglm.cn/main/alltoolsdetail"
-
-    invoke-direct {p0, v0, p1}, Lcom/codearts/xhx/MainActivity;->startLoginAt(Ljava/lang/String;Ljava/lang/String;)V
-
-    .line 2267
-    return-void
-
-    .line 2269
-    :cond_62
-    const-string v0, "teleagent"
-
-    invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_70
-
-    .line 2271
-    const-string v0, "https://agent.teleai.com.cn/teleagent"
-
-    invoke-direct {p0, v0, p1}, Lcom/codearts/xhx/MainActivity;->startLoginAt(Ljava/lang/String;Ljava/lang/String;)V
-
-    .line 2272
     return-void
 
     .line 2274
@@ -25685,7 +24340,7 @@
 
     move-result v0
 
-    if-eqz v0, :cond_27
+    if-eqz v0, :cond_34
 
     invoke-static {p1}, Lcom/codearts/xhx/QoderProvider;->status(Ljava/lang/String;)Ljava/lang/String;
 
@@ -25693,21 +24348,6 @@
 
     return-object p0
 
-    .line 2685
-    :cond_27
-    const-string v0, "zhipu"
-
-    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v0
-
-    if-eqz v0, :cond_34
-
-    invoke-static {p1}, Lcom/codearts/xhx/ZhipuProvider;->status(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object p0
-
-    return-object p0
 
     .line 2686
     :cond_34
@@ -25733,7 +24373,7 @@
 
     move-result v0
 
-    if-eqz v0, :cond_4e
+    if-eqz v0, :cond_5b
 
     invoke-static {p1}, Lcom/codearts/xhx/TraeProvider;->status(Ljava/lang/String;)Ljava/lang/String;
 
@@ -25741,21 +24381,6 @@
 
     return-object p0
 
-    .line 2688
-    :cond_4e
-    const-string v0, "teleagent"
-
-    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result p0
-
-    if-eqz p0, :cond_5b
-
-    invoke-static {p1}, Lcom/codearts/xhx/TeleAgentProvider;->status(Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object p0
-
-    return-object p0
 
     .line 2689
     :cond_5b
@@ -27356,8 +25981,6 @@
 
     move-result-object p1
 
-    invoke-static {p1}, Lcom/codearts/xhx/ZhipuProvider;->init(Landroid/content/SharedPreferences;)V
-
     .line 163
     invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
 
@@ -27654,41 +26277,7 @@
 
     invoke-static {v3}, Lcom/codearts/xhx/SignProviders;->register(Lcom/codearts/xhx/SignProviders$Provider;)V
 
-    .line 234
     :cond_14c
-    const-string v1, "teleagent"
-
-    invoke-static {v1}, Lcom/codearts/xhx/SignProviders;->isRegistered(Ljava/lang/String;)Z
-
-    move-result v3
-
-    if-nez v3, :cond_165
-
-    .line 235
-    new-instance v4, Lcom/codearts/xhx/SignProviders$Provider;
-
-    const-string v8, "\u684c\u9762\u7aef Cookie"
-
-    const/4 v9, 0x0
-
-    const-string v5, "teleagent"
-
-    const-string v6, "TeleAgent"
-
-    const-string v7, "https://agent.teleai.com.cn/teleagent"
-
-    invoke-direct/range {v4 .. v9}, Lcom/codearts/xhx/SignProviders$Provider;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/codearts/xhx/SignProviders$Executor;)V
-
-    invoke-static {v4}, Lcom/codearts/xhx/SignProviders;->register(Lcom/codearts/xhx/SignProviders$Provider;)V
-
-    .line 238
-    :cond_165
-    new-instance v3, Lcom/codearts/xhx/MainActivity$5;
-
-    invoke-direct {v3, p0}, Lcom/codearts/xhx/MainActivity$5;-><init>(Lcom/codearts/xhx/MainActivity;)V
-
-    invoke-static {v1, v3}, Lcom/codearts/xhx/SignProviders;->bindExecutor(Ljava/lang/String;Lcom/codearts/xhx/SignProviders$Executor;)Z
-
     .line 243
     new-instance v1, Lcom/codearts/xhx/MainActivity$6;
 
@@ -27832,40 +26421,6 @@
 
     invoke-static {p1, v1}, Lcom/codearts/xhx/SignProviders;->bindExecutor(Ljava/lang/String;Lcom/codearts/xhx/SignProviders$Executor;)Z
 
-    .line 284
-    const-string p1, "zhipu"
-
-    invoke-static {p1}, Lcom/codearts/xhx/SignProviders;->isRegistered(Ljava/lang/String;)Z
-
-    move-result v1
-
-    if-nez v1, :cond_212
-
-    .line 285
-    new-instance v3, Lcom/codearts/xhx/SignProviders$Provider;
-
-    const-string v7, "\u7f51\u9875\u767b\u5f55"
-
-    const/4 v8, 0x0
-
-    const-string v4, "zhipu"
-
-    const-string v5, "\u667a\u8c31\u6e05\u8a00"
-
-    const-string v6, "https://chatglm.cn/main/alltoolsdetail"
-
-    invoke-direct/range {v3 .. v8}, Lcom/codearts/xhx/SignProviders$Provider;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/codearts/xhx/SignProviders$Executor;)V
-
-    invoke-static {v3}, Lcom/codearts/xhx/SignProviders;->register(Lcom/codearts/xhx/SignProviders$Provider;)V
-
-    .line 288
-    :cond_212
-    new-instance v1, Lcom/codearts/xhx/MainActivity$11;
-
-    invoke-direct {v1, p0}, Lcom/codearts/xhx/MainActivity$11;-><init>(Lcom/codearts/xhx/MainActivity;)V
-
-    invoke-static {p1, v1}, Lcom/codearts/xhx/SignProviders;->bindExecutor(Ljava/lang/String;Lcom/codearts/xhx/SignProviders$Executor;)Z
-
     .line 293
     const-string p1, "dumate"
 
@@ -27936,8 +26491,6 @@
 
     .line 312
     invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->loadAccounts()V
-
-    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->fixTeleAgentAccounts()V
 
     .line 313
     invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->dedupeAccounts()V

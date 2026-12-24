@@ -28,18 +28,20 @@
       id: 'trae-cn', name: 'Trae CN', group: '字节跳动', color: '#3B82F6', badge: 'T', login: 'web',
       caps: '网页登录（Cookie）· 每日签到 · 积分读取'
     },
-    zhipu: { id: 'zhipu', name: '智谱清言', group: '智谱', color: '#3C5BFF', badge: 'Z', login: 'web', caps: '智谱网页登录（Cookie）· 每日签到 · 积分余额' },
-    teleagent: { id: 'teleagent', name: 'TeleAgent', group: '天翼', color: '#0E7C86', badge: 'T', caps: '桌面端登录态 · 积分余额 · 每日签到', login: 'web' },
     minimax: {
       id: 'minimax', name: 'MiniMax Code', group: 'MiniMax', color: '#F43F5E', badge: 'M', login: 'device',
       caps: '设备码登录（OAuth）· 每日签到 · 签到记录'
+    },
+    dumate: {
+      id: 'dumate', name: '百度搭子', group: '百度', color: '#4E6EF2', badge: '搭', login: 'web',
+      caps: '百度网页登录（BDUSS Cookie）· 每日签到 · 积分/临期读取'
     },
     qoder: {
       id: 'qoder', name: '码道 Qoder', group: '阿里', color: '#7C3AED', badge: '码', login: 'web',
       caps: '网页登录（Cookie）· 每日签到 · 积分/到期读取'
     }
   };
-  var MODULE_ORDER = ['xhx', 'workbuddy', 'trae-cn', 'zhipu', 'minimax', 'teleagent'];
+  var MODULE_ORDER = ['xhx', 'workbuddy', 'trae-cn', 'minimax', 'dumate'];
   var PLANNED = [];
 
   /* ---------------- 补登录提示条文案（改这里即可换说法） ---------------- */
@@ -56,7 +58,7 @@
   /* 模块图标（取自「签到中心」的 WorkBuddy 模块图标，统一放到 assets/www/icons） */
   var ICONS = {
     xhx: 'xiaohuanxiong', workbuddy: 'workbuddy', 'trae-cn': 'traesolo',
-    zhipu: 'zhipu', teleagent: 'teleagent', minimax: 'minimax'
+    minimax: 'minimax', dumate: 'dumate'
   };
   function modIcon(id, cls) {
     var m = MODULES[id] || {};
@@ -795,7 +797,7 @@
       '<span class="mini dim">' + esc(OS_URL) + '</span></div>' +
       '<button class="btn btn-ghost" data-act="osurl">复制</button></div>' +
       '<div class="mod-pref-row"><div class="col grow"><b>版本</b>' +
-      '<span class="mini dim">签屿 0.1.10 · 数据保存在本机</span></div></div></div>';
+      '<span class="mini dim">签屿 0.1.11 · 数据保存在本机</span></div></div></div>';
 
     h += '<div class="row" style="margin-top:12px;gap:8px">' +
       '<button class="btn btn-ghost grow" data-act="moduleShowAll">全部显示</button>' +
@@ -863,7 +865,7 @@
       '<div class="row" style="margin-top:10px;gap:8px">' +
       '<button class="btn btn-primary" data-act="backupExport">导出账号</button>' +
       '<button class="btn btn-ghost" data-act="backupImport">一键导入账号</button></div></div>';
-    h += '<div class="app-foot">签屿 0.1.10 · 多平台签到，数据保存在本机</div>';
+    h += '<div class="app-foot">签屿 0.1.11 · 多平台签到，数据保存在本机</div>';
     box.innerHTML = h;
     if (active) setHead('签到', headSub(), accounts().length && !state.busy ? headAct() : null);
   }

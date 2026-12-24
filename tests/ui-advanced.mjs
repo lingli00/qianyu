@@ -11,9 +11,9 @@ const accounts = [
   { alias: '普通账号', key: 'xhx:u0', provider: 'xhx', uid: 'u0', balance: 1000, doneToday: false, paused: false, manualBad: false, status: 'ready' },
   { alias: '普通账号', key: 'workbuddy:u1', provider: 'workbuddy', uid: 'u1', balance: 2000, doneToday: false, paused: false, manualBad: false, status: 'ready' },
   { alias: '已完成账号', key: 'trae-cn:u2', provider: 'trae-cn', uid: 'u2', balance: 3000, doneToday: true, paused: false, manualBad: false, status: 'ready' },
-  { alias: '智谱账号', key: 'zhipu:u3', provider: 'zhipu', uid: 'u3', balance: 4000, doneToday: false, paused: false, manualBad: false, status: 'ready' },
+  { alias: '搭子账号', key: 'dumate:u3', provider: 'dumate', uid: 'u3', balance: 4000, doneToday: false, paused: false, manualBad: false, status: 'ready' },
   { alias: '异常账号', key: 'minimax:u4', provider: 'minimax', uid: 'u4', balance: 5000, doneToday: false, paused: false, manualBad: true, status: 'invalid' },
-  { alias: '天翼账号', key: 'teleagent:u5', provider: 'teleagent', uid: 'u5', balance: 6000, doneToday: false, paused: false, manualBad: false, status: 'ready' },
+  { alias: 'Qoder 账号', key: 'qoder:u5', provider: 'qoder', uid: 'u5', balance: 6000, doneToday: false, paused: false, manualBad: false, status: 'ready' },
 ];
 
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
