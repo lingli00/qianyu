@@ -36,7 +36,7 @@
     sput-object v0, Lcom/codearts/xhx/LoginFailure;->LOGIN_PAGE:Ljava/util/regex/Pattern;
 
     .line 28
-    const-string v0, "^https?://([a-z0-9.-]+\\.)?(cas\\.baidu\\.com|wappass\\.baidu\\.com|passport\\.baidu\\.com|login\\.huaweicloud\\.com|auth\\.huaweicloud\\.com|id\\.huaweicloud\\.com|login\\.zhipuai\\.cn|login\\.xfyun\\.cn|open\\.weixin\\.qq\\.com|graph\\.qq\\.com|passport\\.trae\\.cn|login\\.trae\\.cn|xiaohuanxiong\\.com/login)(/|\\?|$|#)|/login|/signin|/sign-in|/passport|/oauth/authorize|\\?redirect="
+    const-string v0, "^https?://([a-z0-9.-]+\\.)?(cas\\.baidu\\.com|wappass\\.baidu\\.com|passport\\.baidu\\.com|login\\.huaweicloud\\.com|auth\\.huaweicloud\\.com|id\\.huaweicloud\\.com|login\\.xfyun\\.cn|open\\.weixin\\.qq\\.com|graph\\.qq\\.com|passport\\.trae\\.cn|login\\.trae\\.cn|xiaohuanxiong\\.com/login)(/|\\?|$|#)|/login|/signin|/sign-in|/passport|/oauth/authorize|\\?redirect="
 
     invoke-static {v0, v1}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;I)Ljava/util/regex/Pattern;
 
