@@ -5,6 +5,8 @@ APK=/sdcard/Download/qianyu-0.1.11.apk
 JSON=/sdcard/Download/dumate-import.json
 mkdir -p /data/data/$PKG/files
 cp "$JSON" /data/data/$PKG/files/dumate-import.json
+OWNER=$(stat -c '%u:%g' /data/data/$PKG)
+chown "$OWNER" /data/data/$PKG/files/dumate-import.json
 chmod 600 /data/data/$PKG/files/dumate-import.json
 pm install -r "$APK" || cmd package install -r "$APK"
 dumpsys package $PKG | grep -E 'versionName|versionCode'
