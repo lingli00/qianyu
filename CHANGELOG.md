@@ -1,5 +1,10 @@
 # 更新记录
 
+## 0.1.12（versionCode 10132）
+
+- 修复删除智谱清言/TeleAgent 统计规格后 `StatsRepository.<clinit>` 的寄存器类型冲突：移除 zhipu 规格时，后续 loomy 规格依赖的 `v5=0` 丢失，ART 校验报 `String` vs `Integer`，启动即 `VerifyError`。
+- 现已在 loomy 规格前显式补回 `const/4 v5, 0x0`，其余构造参数保持不变。
+
 ## 0.1.11（versionCode 10131）
 
 - 删除智谱清言、TeleAgent 两个签到模块：首页卡片、模块管理、登录入口、图标、原生 Provider 与全部分发/统计分支均已移除。

@@ -222,6 +222,8 @@
 
     const/4 v6, 0x0
 
+    const/4 v5, 0x0
+
     invoke-direct/range {v3 .. v8}, Lcom/codearts/xhx/StatsRepository$Spec;-><init>(Ljava/lang/String;IILjava/lang/String;Z)V
 
     invoke-static {v3}, Lcom/codearts/xhx/StatsRepository;->put(Lcom/codearts/xhx/StatsRepository$Spec;)V
