@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const baseUrl = process.env.QY_WEB_URL || 'file://' + path.join(root, 'assets/www/index.html');
 
-const providers = ['xhx', 'workbuddy', 'trae-cn', 'zhipu', 'minimax', 'teleagent', 'qoder'];
+const providers = ['xhx', 'workbuddy', 'trae-cn', 'zhipu', 'minimax', 'teleagent'];
 const accounts = providers.map((provider, i) => ({
   alias: provider + ' 测试账号', key: provider + ':uid' + i, provider,
   uid: 'uid' + i, name: provider, source: '测试', status: 'ready',
@@ -62,28 +62,28 @@ assert.equal(await page.locator('text=百度搭子').count(), 0);
 assert.equal(await page.locator('#pgHome [data-act="rules"]').count(), 1);
 
 await openManager();
-assert.equal(await page.locator('[data-act="moduleToggle"]').count(), 7);
-assert.equal(await page.locator('[data-act="moduleOff"]').count(), 7);
+assert.equal(await page.locator('[data-act="moduleToggle"]').count(), 6);
+assert.equal(await page.locator('[data-act="moduleOff"]').count(), 6);
 assert.equal(await page.locator('[data-act="diagToggle"]').count(), 1);
-assert.equal(await page.locator('.mod-pref-row').count(), 10);
+assert.equal(await page.locator('.mod-pref-row').count(), 9);
 await page.waitForTimeout(350);
 await page.screenshot({ path: path.join(root, 'out/ui-modules.png') });
 await page.locator('[data-act="moduleToggle"][data-id="teleagent"]').click();
 await page.locator('[data-act="moduleToggle"][data-id="xhx"]').click();
 await closeManager();
-assert.equal((await visibleCards()).length, 5);
+assert.equal((await visibleCards()).length, 4);
 const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('qianyu_module_visibility_v1')));
 assert.equal(saved.teleagent, false);
 assert.equal(saved.xhx, false);
 
 await page.reload();
 await page.waitForTimeout(250);
-assert.equal((await visibleCards()).length, 5);
+assert.equal((await visibleCards()).length, 4);
 
 await openManager();
 await page.locator('[data-act="moduleShowAll"]').click();
 await closeManager();
-assert.equal((await visibleCards()).length, 7);
+assert.equal((await visibleCards()).length, 6);
 
 await openManager();
 for (const id of providers) await page.locator(`[data-act="moduleToggle"][data-id="${id}"]`).click();

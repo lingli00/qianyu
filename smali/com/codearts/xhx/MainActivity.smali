@@ -24267,7 +24267,7 @@
 
     .line 3254
     :cond_156
-    const-string p1, "\u8d26\u53f7\u72b6\u6001\u6b63\u5728\u5237\u65b0\uff0c\u8bf7\u7a0d\u540e\u518d\u8bd5"
+    const-string p1, "\u6ca1\u6709\u5f85\u7b7e\u5230\u8d26\u53f7\uff08\u5df2\u7b7e\u6216\u5df2\u6682\u505c\uff09"
 
     invoke-direct {p0, p1}, Lcom/codearts/xhx/MainActivity;->L(Ljava/lang/String;)V
 
@@ -24448,21 +24448,6 @@
 .method private startLogin(Ljava/lang/String;)V
     .registers 3
 
-    const-string v0, "qoder"
-
-    invoke-virtual {v0, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v0
-
-    if-eqz v0, :qoder_not
-
-    const-string v0, "https://qoder.com/"
-
-    invoke-direct {p0, v0, p1}, Lcom/codearts/xhx/MainActivity;->startLoginAt(Ljava/lang/String;Ljava/lang/String;)V
-
-    return-void
-
-    :qoder_not
     .line 2239
     const-string v0, "workbuddy"
 
@@ -27378,13 +27363,6 @@
 
     move-result-object p1
 
-    invoke-static {p1}, Lcom/codearts/xhx/QoderProvider;->init(Landroid/content/SharedPreferences;)V
-
-    .line 163
-    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
-
-    move-result-object p1
-
     nop
 
     nop
@@ -27956,38 +27934,6 @@
 
     invoke-static {p1, v1}, Lcom/codearts/xhx/SignProviders;->bindExecutor(Ljava/lang/String;Lcom/codearts/xhx/SignProviders$Executor;)Z
 
-    .line 308
-    const-string p1, "qoder"
-
-    invoke-static {p1}, Lcom/codearts/xhx/SignProviders;->isRegistered(Ljava/lang/String;)Z
-
-    move-result v1
-
-    if-nez v1, :cond_qoder_reg
-
-    new-instance v3, Lcom/codearts/xhx/SignProviders$Provider;
-
-    const-string v7, "\u7f51\u9875\u767b\u5f55"
-
-    const/4 v8, 0x0
-
-    const-string v4, "qoder"
-
-    const-string v5, "\u7801\u9053 Qoder"
-
-    const-string v6, "https://qoder.com/"
-
-    invoke-direct/range {v3 .. v8}, Lcom/codearts/xhx/SignProviders$Provider;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/codearts/xhx/SignProviders$Executor;)V
-
-    invoke-static {v3}, Lcom/codearts/xhx/SignProviders;->register(Lcom/codearts/xhx/SignProviders$Provider;)V
-
-    :cond_qoder_reg
-    new-instance v1, Lcom/codearts/xhx/MainActivity$QoderExec;
-
-    invoke-direct {v1}, Lcom/codearts/xhx/MainActivity$QoderExec;-><init>()V
-
-    invoke-static {p1, v1}, Lcom/codearts/xhx/SignProviders;->bindExecutor(Ljava/lang/String;Lcom/codearts/xhx/SignProviders$Executor;)Z
-
     .line 312
     invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->loadAccounts()V
 
@@ -28153,9 +28099,6 @@
     :goto_2ea
     invoke-direct {p0, v2}, Lcom/codearts/xhx/MainActivity;->loadStats(Z)V
 
-    # 跨天时立刻刷新完成态（避免停留在昨天的“已签”）
-    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->refreshDay()V
-
     # 从文件管理器「用签屿打开」备份 JSON 时直接导入
     invoke-static {p0}, Lcom/codearts/xhx/QyImport;->maybeImport(Lcom/codearts/xhx/MainActivity;)V
 
@@ -28281,10 +28224,10 @@
 .method protected onResume()V
     .registers 1
 
+    .line 4032
     invoke-super {p0}, Landroid/app/Activity;->onResume()V
 
-    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->refreshDay()V
-
+    .line 4033
     invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->pushState()V
 
     .line 4034
@@ -28391,59 +28334,4 @@
     move-result v0
 
     return v0
-.end method
-
-.method private refreshDay()V
-    .registers 4
-
-    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->today()Ljava/lang/String;
-
-    move-result-object v0
-
-    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
-
-    move-result-object v1
-
-    const-string v2, "ui_day"
-
-    const-string v3, ""
-
-    invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
-
-    move-result-object v1
-
-    invoke-virtual {v0, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v1
-
-    if-nez v1, :done
-
-    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->prefs()Landroid/content/SharedPreferences;
-
-    move-result-object v1
-
-    invoke-interface {v1}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v1
-
-    invoke-interface {v1, v2, v0}, Landroid/content/SharedPreferences$Editor;->putString(Ljava/lang/String;Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v0
-
-    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
-
-    # 新的一天：先重算账号完成态，再刷新界面
-    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->pushState()V
-
-    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->probeAll()V
-
-    # 开了自动签到就立刻跑一轮，不需要用户手动点
-    iget-boolean v2, p0, Lcom/codearts/xhx/MainActivity;->autoOn:Z
-
-    if-eqz v2, :done
-
-    invoke-direct {p0}, Lcom/codearts/xhx/MainActivity;->autoCheckIn()V
-
-    :done
-    return-void
 .end method

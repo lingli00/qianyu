@@ -39,7 +39,7 @@
       caps: '网页登录（Cookie）· 每日签到 · 积分/到期读取'
     }
   };
-  var MODULE_ORDER = ['xhx', 'workbuddy', 'trae-cn', 'zhipu', 'minimax', 'teleagent', 'qoder'];
+  var MODULE_ORDER = ['xhx', 'workbuddy', 'trae-cn', 'zhipu', 'minimax', 'teleagent'];
   var PLANNED = [];
 
   /* ---------------- 补登录提示条文案（改这里即可换说法） ---------------- */
@@ -1904,5 +1904,19 @@
   measure();
   snapTo(0, false);
   syncFlags();
-  loadData(function () { render(); requestStatsEx(true, false); });
+  /* 跨天：换日后立刻把“今日已签”重置为未签，并自动跑一轮签到。
+     纯前端实现，避免再改原生启动路径。 */
+  function dayCheck() {
+    var d = state.today || '';
+    var last = '';
+    try { last = localStorage.getItem('qy_day_v1') || ''; } catch (e) { }
+    if (!d) return;
+    if (!last) { try { localStorage.setItem('qy_day_v1', d); } catch (e) { } return; }
+    if (last === d) return;
+    try { localStorage.setItem('qy_day_v1', d); } catch (e) { }
+    for (var i = 0; i < state.accounts.length; i++) state.accounts[i].doneToday = false;
+    render();
+    if (state.auto) { api('checkinAll', {}); toast('新的一天，已自动开始签到'); }
+  }
+  loadData(function () { render(); dayCheck(); requestStatsEx(true, false); });
 })();
