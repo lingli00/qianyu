@@ -1909,20 +1909,16 @@
   function dayCheck() {
     var d = state.today || '';
     if (!d) return;
-    var last = '', ran = '';
-    try { last = localStorage.getItem('qy_day_v1') || ''; ran = localStorage.getItem('qy_autorun_v1') || ''; } catch (e) { }
-    var pending = pendingCount();
-    if (last && last !== d) {
-      for (var i = 0; i < state.accounts.length; i++) state.accounts[i].doneToday = false;
-      render();
-    }
+    var ran = '';
+    try { ran = localStorage.getItem('qy_autorun_v1') || ''; } catch (e) { }
+    /* 只记录日期，绝不本地改写 doneToday：签没签以原生 done_ 为准，
+       否则会出现“界面待签到、点签到却提示没有待签到账号”。 */
     try { localStorage.setItem('qy_day_v1', d); } catch (e) { }
-    /* 当天还没自动跑过、且有未签账号 → 自动签到一次（不再依赖原生启动时机） */
-    if (state.auto && pending > 0 && ran !== d) {
-      try { localStorage.setItem('qy_autorun_v1', d); } catch (e) { }
-      api('checkinAll', {});
-      toast('新的一天，已自动开始签到');
-    }
+    if (!state.auto || ran === d) return;
+    if (pendingCount() <= 0) return;            /* 原生说都签过了，就别再触发 */
+    try { localStorage.setItem('qy_autorun_v1', d); } catch (e) { }
+    api('checkinAll', {});
+    toast('有未签账号，已自动开始签到');
   }
   loadData(function () { render(); dayCheck(); requestStatsEx(true, false); });
 })();
