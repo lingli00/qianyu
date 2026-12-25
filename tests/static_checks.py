@@ -22,14 +22,14 @@ assert 'desktopLoginCard' not in js and 'desktopPick' not in js
 for name in ('moduleManagerSheet', 'moduleVisible', 'moduleToggle', 'moduleShowAll'):
     assert name in js, name
 assert 'qianyu_module_visibility_v1' in js
-assert '接入新模块' in js and '签屿 0.1.13' in js
+assert '接入新模块' in js and '签屿 0.1.14' in js
 assert 'renderStats2' not in js and 'renderPacks' not in js
 assert 'normalizeHistory' in js and 'historyRank' in js and 'requestBills' in js
 assert 'motionReduced' in js and 'balance-value' in js and 'sheetReturnFocus' in js
 assert '<title>签屿 · 多平台签到助手</title>' in html
-assert 'app.js?v=20261224c' in html and 'app.css?v=20261224c' in html
+assert 'app.js?v=20261224d' in html and 'app.css?v=20261224d' in html
 assert "APP_PACKAGE = 'com.qianyu.sign'" in build
-assert "APP_VERSION = '0.1.13'" in build and 'APP_VERSION_CODE = 10133' in build
+assert "APP_VERSION = '0.1.14'" in build and 'APP_VERSION_CODE = 10134' in build
 assert 'qianyu-assistant' in main
 assert 'package="com.qianyu.sign"' in manifest
 assert 'android:name="com.codearts.xhx.MainActivity"' in manifest
@@ -54,3 +54,12 @@ assert 'DumateProvider' in main
 
 subprocess.run(['node', '--check', str(ROOT / 'assets/www/app.js')], check=True)
 print('Static checks passed:', ', '.join(modules))
+startall = main.split('.method private startAll(Z)V', 1)[1].split('.end method', 1)[0]
+assert startall.count('if-nez v8, :provider_filter_done') == 2, 'runProvider empty/equal must continue'
+assert startall.count('if-eqz v8, :provider_filter_done') == 1, 'null runProvider must continue'
+assert 'if-eqz v8, :provider_off_skip' in startall, 'enabled modules must enter queue'
+assert 'if-nez v8, :provider_off_skip' not in startall, 'inverted isOff filter is forbidden'
+assert startall.index('if-eqz v8, :provider_off_skip') < startall.index(':provider_off_skip')
+datajson = main.split('.method private dataJson()Ljava/lang/String;', 1)[1].split('.end method', 1)[0]
+assert 'const-string v5, "claimed"' not in datajson, 'stale claimed status must not set doneToday'
+assert 'const-string v9, "done_"' in datajson

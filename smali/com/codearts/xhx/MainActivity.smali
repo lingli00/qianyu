@@ -22642,7 +22642,7 @@
 
     move-result v8
 
-    if-eqz v8, :provider_filter_done
+    if-nez v8, :provider_filter_done
 
     goto/16 :goto_33
 
@@ -22652,7 +22652,7 @@
 
     move-result v8
 
-    if-nez v8, :provider_off_skip
+    if-eqz v8, :provider_off_skip
 
     goto/16 :goto_33
 
