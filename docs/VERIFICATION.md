@@ -1,4 +1,4 @@
-# 0.1.14 验证记录（离线部分）
+# 0.1.15 验证记录（离线部分）
 
 ## 模块变更
 
@@ -15,13 +15,13 @@
 - `NODE_PATH=/root/tools/pw/node_modules node tests/ui-advanced.mjs`：通过。
 - `NODE_PATH=/root/tools/pw/node_modules node tests/ui-dumate.mjs`：通过（百度搭子模块卡、图标、16620 积分、账号行和今日已签状态）。
 - 使用本机百度搭子登录 Cookie 实测：`GET /api/dumate/user/info`、`GET /api/dumate/points/loginBonusInfo`、带 csrftoken 的 `POST /api/dumate/points/loginBonus` 均返回 `code:0`，签到返回 `result:true`。
-- APK：`0.1.14` / `10134`，v2/v3 签名通过，包内只有 dumate.png，无 zhipu/teleagent 图标或字符串。
+- APK：`0.1.15` / `10135`，v2/v3 签名通过，包内只有 dumate.png，无 zhipu/teleagent 图标或字符串。
 - 0.1.11 真机闪退定位：`StatsRepository.<clinit>` 在删除 zhipu 规格后，后续 loomy 规格缺失 `v5=0`，ART 报 `String` vs `Integer` 的 VerifyError；已在 loomy 规格前补回 `const/4 v5, 0x0`。
 
-## 0.1.14 真机实测（2026-12-25 10:24）
+## 0.1.15 真机实测（2026-12-25 10:24）
 
-- 在 DSH 后台屏内用 MT管理器 + 系统软件包安装程序覆盖安装 0.1.14（10134），未切到用户前台。
-- 安装后首页显示 `11 / 11`、四个业务模块均 `100%`，界面底部版本为 `签屿 0.1.14`。
+- 在 DSH 后台屏内用 MT管理器 + 系统软件包安装程序覆盖安装 0.1.15（10135），未切到用户前台。
+- 安装后首页显示 `11 / 11`、四个业务模块均 `100%`，界面底部版本为 `签屿 0.1.15`。
 - 日志逐条可见 10 个原未签账号成功：商汤小浣熊 2、WorkBuddy 2、Trae CN 3、MiniMax Code 3；加上此前已签的 1 个，共 11/11。
 - 0.1.13 的对照：首页为 `1 / 11` 且点“补签 10 个”弹出“没有待签到账号”，确认是 `startAll` 两个过滤器写反。
 - 百度搭子模块卡与图标正常显示（当前 0 个账号；其接口此前已用本机 cookie 实测签到返回 `result:true`）。

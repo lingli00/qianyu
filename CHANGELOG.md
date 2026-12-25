@@ -1,5 +1,9 @@
 # 更新记录
 
+## 0.1.15（versionCode 10135）
+
+- 百度搭子登录入口改为直接打开 `https://login.bce.baidu.com/?from=oa_dumate&redirect=https%3A%2F%2Fconsole.bce.baidu.com%2F`（`DumateProvider.LOGIN_URL`），不再打开没有登录入口的 `dumate.baidu.com` 首页。
+
 ## 0.1.14（versionCode 10134）
 
 - 修复 `startAll` 两个分支判断写反的问题：全部签到/模块签到把**已启用模块跳过**、只处理已停用模块，队列始终为空，于是反复提示“没有待签到账号”。

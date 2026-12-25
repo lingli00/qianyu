@@ -23193,7 +23193,7 @@
     if-eqz v0, :cond_38
 
     .line 2254
-    const-string v0, "https://dumate.baidu.com/"
+    sget-object v0, Lcom/codearts/xhx/DumateProvider;->LOGIN_URL:Ljava/lang/String;
 
     invoke-direct {p0, v0, p1}, Lcom/codearts/xhx/MainActivity;->startLoginAt(Ljava/lang/String;Ljava/lang/String;)V
 
