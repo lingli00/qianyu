@@ -20877,13 +20877,10 @@
 
     .line 2409
     :cond_86
-    invoke-direct {v0}, Lcom/codearts/xhx/MainActivity;->dumateConsoleCookie()Ljava/lang/String;
+    # 用当前账号自己的 cookie，禁止回退到 WebView 里最后一个登录的百度搭子账号
+    move-object v7, v4
 
-    move-result-object v7
-
-    invoke-direct {v0}, Lcom/codearts/xhx/MainActivity;->dumateWebCookie()Ljava/lang/String;
-
-    move-result-object v14
+    move-object v14, v4
 
     .line 2410
     invoke-direct {v0, v2}, Lcom/codearts/xhx/MainActivity;->keyOf([Ljava/lang/String;)Ljava/lang/String;
@@ -23324,15 +23321,7 @@
     invoke-virtual {v1, v0}, Landroid/webkit/CookieManager;->setAcceptCookie(Z)V
 
     .line 2584
-    const-string v0, "dumate"
-
-    invoke-virtual {v0, p2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result p2
-
-    if-nez p2, :cond_33
-
-    .line 2585
+    # 每次登录都清空 WebView 会话，避免第二个账号默认复用第一个账号的 cookie（百度搭子同样适用）
     const/4 p2, 0x0
 
     :try_start_2e
@@ -23345,8 +23334,6 @@
     :catch_32
     move-exception p2
 
-    .line 2587
-    :cond_33
     :goto_33
     invoke-virtual {v1}, Landroid/webkit/CookieManager;->flush()V
 

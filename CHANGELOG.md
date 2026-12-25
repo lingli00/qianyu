@@ -1,5 +1,9 @@
 # 更新记录
 
+## 0.1.16（versionCode 10136）
+
+- 百度搭子等多账号登录前统一清空 WebView cookie 与 WebStorage，修复添加第二个账号时仍默认使用第一个账号的问题；账号 cookie 继续按账号独立保存，模块间不再复用登录会话。
+
 ## 0.1.15（versionCode 10135）
 
 - 百度搭子登录入口改为直接打开 `https://login.bce.baidu.com/?from=oa_dumate&redirect=https%3A%2F%2Fconsole.bce.baidu.com%2F`（`DumateProvider.LOGIN_URL`），不再打开没有登录入口的 `dumate.baidu.com` 首页。

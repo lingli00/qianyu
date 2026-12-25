@@ -10,8 +10,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 APP_PACKAGE = 'com.qianyu.sign'
 APP_LABEL = '签屿'
-APP_VERSION = '0.1.15'
-APP_VERSION_CODE = 10135
+APP_VERSION = '0.1.16'
+APP_VERSION_CODE = 10136
 
 BASE_APK = Path(os.environ.get('QY_BASE_APK', '/sdcard/Download/ob/original-base.apk'))
 RESOURCE_TEMPLATE = ROOT / 'out/resource-template.apk'
