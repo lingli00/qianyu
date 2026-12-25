@@ -1,5 +1,10 @@
 # 更新记录
 
+## 0.1.13（versionCode 10133）
+
+- 修复跨天后“无待签账号”误判：`doneToday` 之前把昨日的 `status=claimed` 也算作今天已签，导致首页/模块页显示全部已签并跳过自动签到；现在只认 `done_<今天>_<账号键>`。
+- 保留原生 `startAll` 的同一判定，界面与队列不再矛盾。
+
 ## 0.1.12（versionCode 10132）
 
 - 修复删除智谱清言/TeleAgent 统计规格后 `StatsRepository.<clinit>` 的寄存器类型冲突：移除 zhipu 规格时，后续 loomy 规格依赖的 `v5=0` 丢失，ART 校验报 `String` vs `Integer`，启动即 `VerifyError`。

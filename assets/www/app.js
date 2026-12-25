@@ -797,7 +797,7 @@
       '<span class="mini dim">' + esc(OS_URL) + '</span></div>' +
       '<button class="btn btn-ghost" data-act="osurl">复制</button></div>' +
       '<div class="mod-pref-row"><div class="col grow"><b>版本</b>' +
-      '<span class="mini dim">签屿 0.1.12 · 数据保存在本机</span></div></div></div>';
+      '<span class="mini dim">签屿 0.1.13 · 数据保存在本机</span></div></div></div>';
 
     h += '<div class="row" style="margin-top:12px;gap:8px">' +
       '<button class="btn btn-ghost grow" data-act="moduleShowAll">全部显示</button>' +
@@ -865,7 +865,7 @@
       '<div class="row" style="margin-top:10px;gap:8px">' +
       '<button class="btn btn-primary" data-act="backupExport">导出账号</button>' +
       '<button class="btn btn-ghost" data-act="backupImport">一键导入账号</button></div></div>';
-    h += '<div class="app-foot">签屿 0.1.12 · 多平台签到，数据保存在本机</div>';
+    h += '<div class="app-foot">签屿 0.1.13 · 多平台签到，数据保存在本机</div>';
     box.innerHTML = h;
     if (active) setHead('签到', headSub(), accounts().length && !state.busy ? headAct() : null);
   }

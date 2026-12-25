@@ -5922,19 +5922,9 @@
 
     move-result v5
 
+    # doneToday 只认 done_<今天>_<账号键>；status=claimed 是跨天残留，不能再算今日
     if-nez v5, :cond_14f
 
-    const-string v5, "claimed"
-
-    invoke-virtual {v5, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v5
-
-    if-eqz v5, :cond_14d
-
-    goto :goto_14f
-
-    :cond_14d
     const/4 v5, 0x0
 
     goto :goto_151
