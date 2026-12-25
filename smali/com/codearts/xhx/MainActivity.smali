@@ -26422,6 +26422,8 @@
 
     invoke-direct/range {v3 .. v8}, Lcom/codearts/xhx/SignProviders$Provider;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lcom/codearts/xhx/SignProviders$Executor;)V
 
+    invoke-static {v3}, Lcom/codearts/xhx/SignProviders;->register(Lcom/codearts/xhx/SignProviders$Provider;)V
+
     nop
 
     .line 297

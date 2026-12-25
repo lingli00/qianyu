@@ -22,14 +22,14 @@ assert 'desktopLoginCard' not in js and 'desktopPick' not in js
 for name in ('moduleManagerSheet', 'moduleVisible', 'moduleToggle', 'moduleShowAll'):
     assert name in js, name
 assert 'qianyu_module_visibility_v1' in js
-assert '接入新模块' in js and '签屿 0.1.16' in js
+assert '接入新模块' in js and '签屿 0.1.17' in js
 assert 'renderStats2' not in js and 'renderPacks' not in js
 assert 'normalizeHistory' in js and 'historyRank' in js and 'requestBills' in js
 assert 'motionReduced' in js and 'balance-value' in js and 'sheetReturnFocus' in js
 assert '<title>签屿 · 多平台签到助手</title>' in html
-assert 'app.js?v=20261224f' in html and 'app.css?v=20261224f' in html
+assert 'app.js?v=202612250' in html and 'app.css?v=202612250' in html
 assert "APP_PACKAGE = 'com.qianyu.sign'" in build
-assert "APP_VERSION = '0.1.16'" in build and 'APP_VERSION_CODE = 10136' in build
+assert "APP_VERSION = '0.1.17'" in build and 'APP_VERSION_CODE = 10137' in build
 assert 'qianyu-assistant' in main
 assert 'package="com.qianyu.sign"' in manifest
 assert 'android:name="com.codearts.xhx.MainActivity"' in manifest
@@ -72,3 +72,6 @@ assert 'const-string v0, "dumate"' not in startloginat, 'dumate must not reuse t
 checkinline = main.split('.method private runCookieCheckinInline(Ljava/lang/String;[Ljava/lang/String;ILcom/codearts/xhx/SignProviders$Callback;)V', 1)[1].split('.end method', 1)[0]
 assert 'dumateConsoleCookie' not in checkinline and 'dumateWebCookie' not in checkinline, 'dumate check-in must use the account cookie, not the WebView jar'
 assert 'move-object v7, v4' in checkinline and 'move-object v14, v4' in checkinline
+# 百度搭子 Provider 必须注册，否则 dedupeAccounts 会在下次启动把 dumate 账号丢掉
+dumate_block = main.split('const-string p1, "dumate"', 1)[1].split('const-string p1, "minimax"', 1)[0]
+assert 'Lcom/codearts/xhx/SignProviders;->register(Lcom/codearts/xhx/SignProviders$Provider;)V' in dumate_block, 'dumate provider must be registered'

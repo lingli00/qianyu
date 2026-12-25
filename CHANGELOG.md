@@ -1,5 +1,10 @@
 # 更新记录
 
+## 0.1.17（versionCode 10137）
+
+- 修复百度搭子 Provider 未调用 `SignProviders.register` 的问题：覆盖安装/重启后 `dedupeAccounts()` 把百度搭子账号当作未注册模块丢弃，登录状态因此丢失。
+- 百度搭子 Provider 现在和其余模块一样在启动时注册，账号与登录态可在覆盖安装后保留。
+
 ## 0.1.16（versionCode 10136）
 
 - 百度搭子等多账号登录前统一清空 WebView cookie 与 WebStorage，修复添加第二个账号时仍默认使用第一个账号的问题；账号 cookie 继续按账号独立保存，模块间不再复用登录会话。
