@@ -3292,6 +3292,9 @@
 
     move-result-object v1
 
+    # applyOf 返回新对象，必须改回 v7，否则临期结果被丢弃
+    move-object v7, v1
+
     invoke-static {v0}, Lcom/codearts/xhx/TraeProvider;->expiryItems(Lorg/json/JSONArray;)Lorg/json/JSONArray;
 
     move-result-object v0
@@ -3441,6 +3444,9 @@
     invoke-static {v7, v0, v1, v2}, Lcom/codearts/xhx/StatsRepository;->applyOf(Lcom/codearts/xhx/StatsRepository$AccountStats;Lorg/json/JSONArray;J)Lcom/codearts/xhx/StatsRepository$AccountStats;
 
     move-result-object v4
+
+    # applyOf 返回新对象，必须改回 v7，否则临期结果被丢弃
+    move-object v7, v4
 
     .line 382
     invoke-static {v0, v1, v2}, Lcom/codearts/xhx/MiniMaxProvider;->expiryFromDetails(Lorg/json/JSONArray;J)Lorg/json/JSONArray;

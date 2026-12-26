@@ -1,5 +1,9 @@
 # 更新记录
 
+## 0.1.18（versionCode 10138）
+
+- 修复 Trae CN / MiniMax 临期积分读取结果为 0：`loadAccountBody` 的 `applyOf` 返回新对象，原来只给 `windowCheck`，最终返回的还是没有任何过期字段的原对象；现在把返回对象接回。
+
 ## 0.1.17（versionCode 10137）
 
 - 修复百度搭子 Provider 未调用 `SignProviders.register` 的问题：覆盖安装/重启后 `dedupeAccounts()` 把百度搭子账号当作未注册模块丢弃，登录状态因此丢失。
