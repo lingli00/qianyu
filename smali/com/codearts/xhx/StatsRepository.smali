@@ -5555,7 +5555,8 @@
 
     const-string v6, "yyyy-MM-dd HH:mm"
 
-    filled-new-array {v4, v5, v6, v1, v3}, [Ljava/lang/String;
+    # yyyy-MM-dd HH:mm 必须排在 yyyy-MM-dd HH:mm:ss 之后，否则带秒的日期会先被截到分钟
+    filled-new-array {v4, v5, v1, v6, v3}, [Ljava/lang/String;
 
     move-result-object v1
 

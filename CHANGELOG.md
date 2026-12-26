@@ -1,5 +1,10 @@
 # 更新记录
 
+## 0.1.19（versionCode 10139）
+
+- 修复 `parseTime` 日期格式顺序：`yyyy-MM-dd HH:mm` 排在带秒格式前，WorkBuddy 的 expireAtMillis 会被截掉秒。
+- 修复停用模块时 `effectiveTotals()` 取错字段（`points`/`account` → 应为 `quantity`/`key`）导致顶部临期汇总变成 0。
+
 ## 0.1.18（versionCode 10138）
 
 - 修复 Trae CN / MiniMax 临期积分读取结果为 0：`loadAccountBody` 的 `applyOf` 返回新对象，原来只给 `windowCheck`，最终返回的还是没有任何过期字段的原对象；现在把返回对象接回。

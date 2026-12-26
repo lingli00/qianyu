@@ -22,14 +22,14 @@ assert 'desktopLoginCard' not in js and 'desktopPick' not in js
 for name in ('moduleManagerSheet', 'moduleVisible', 'moduleToggle', 'moduleShowAll'):
     assert name in js, name
 assert 'qianyu_module_visibility_v1' in js
-assert '接入新模块' in js and '签屿 0.1.18' in js
+assert '接入新模块' in js and '签屿 0.1.19' in js
 assert 'renderStats2' not in js and 'renderPacks' not in js
 assert 'normalizeHistory' in js and 'historyRank' in js and 'requestBills' in js
 assert 'motionReduced' in js and 'balance-value' in js and 'sheetReturnFocus' in js
 assert '<title>签屿 · 多平台签到助手</title>' in html
-assert 'app.js?v=202612251' in html and 'app.css?v=202612251' in html
+assert 'app.js?v=202612252' in html and 'app.css?v=202612252' in html
 assert "APP_PACKAGE = 'com.qianyu.sign'" in build
-assert "APP_VERSION = '0.1.18'" in build and 'APP_VERSION_CODE = 10138' in build
+assert "APP_VERSION = '0.1.19'" in build and 'APP_VERSION_CODE = 10139' in build
 assert 'qianyu-assistant' in main
 assert 'package="com.qianyu.sign"' in manifest
 assert 'android:name="com.codearts.xhx.MainActivity"' in manifest
@@ -80,3 +80,11 @@ loadbody = stats.split('.method private static loadAccountBody([Ljava/lang/Strin
 assert loadbody.count('Lcom/codearts/xhx/StatsRepository;->applyOf') == 2
 assert 'move-result-object v1\n\n    # applyOf' in loadbody and 'move-object v7, v1' in loadbody
 assert 'move-result-object v4\n\n    # applyOf' in loadbody and 'move-object v7, v4' in loadbody
+
+# parseTime: 带秒的格式必须排在 yyyy-MM-dd HH:mm 之前，否则秒会被截断
+assert 'filled-new-array {v4, v5, v1, v6, v3}, [Ljava/lang/String;' in stats
+assert 'filled-new-array {v4, v5, v6, v1, v3}' not in stats
+# effectiveTotals 在停用模块时的回退必须使用 stats.expiryItems 的真实字段
+etsec = js.split('function effectiveTotals()', 1)[1].split('function doneCount()', 1)[0]
+assert 'expiryKey(it)' in etsec and 'it.quantity' in etsec
+assert 'it.points' not in etsec and 'it.account' not in etsec
